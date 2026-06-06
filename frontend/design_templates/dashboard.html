@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedVault | Clinical Intelligence Dashboard</title>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "tertiary-fixed-dim": "#adc6ff",
+                      "on-surface-variant": "#45464d",
+                      "secondary-container": "#6cf8bb",
+                      "on-tertiary-fixed-variant": "#004395",
+                      "surface-container-high": "#e6e8ea",
+                      "primary": "#000000",
+                      "inverse-on-surface": "#eff1f3",
+                      "outline-variant": "#c6c6cd",
+                      "tertiary-container": "#001a42",
+                      "on-primary-fixed-variant": "#3f465c",
+                      "quarantine-amber": "#F59E0B",
+                      "primary-container": "#131b2e",
+                      "outline": "#76777d",
+                      "surgical-blue": "#2563EB",
+                      "on-tertiary": "#ffffff",
+                      "secondary-fixed": "#6ffbbe",
+                      "surface-bright": "#f7f9fb",
+                      "error-crimson": "#E11D48",
+                      "on-surface": "#191c1e",
+                      "error-container": "#ffdad6",
+                      "inverse-surface": "#2d3133",
+                      "error": "#ba1a1a",
+                      "on-background": "#191c1e",
+                      "on-primary-container": "#7c839b",
+                      "secondary": "#006c49",
+                      "surface-container-lowest": "#ffffff",
+                      "secondary-fixed-dim": "#4edea3",
+                      "surface-container-low": "#f2f4f6",
+                      "surface": "#f7f9fb",
+                      "professional-slate": "#475569",
+                      "on-secondary": "#ffffff",
+                      "on-secondary-fixed-variant": "#005236",
+                      "surface-container-highest": "#e0e3e5",
+                      "surface-container": "#eceef0",
+                      "primary-fixed-dim": "#bec6e0",
+                      "border-subtle": "#E2E8F0",
+                      "surface-tint": "#565e74",
+                      "on-error": "#ffffff",
+                      "on-secondary-fixed": "#002113",
+                      "surface-dim": "#d8dadc",
+                      "on-secondary-container": "#00714d",
+                      "surface-variant": "#e0e3e5",
+                      "on-primary-fixed": "#131b2e",
+                      "on-tertiary-fixed": "#001a42",
+                      "medical-white": "#FFFFFF",
+                      "on-tertiary-container": "#3980f4",
+                      "on-error-container": "#93000a",
+                      "background": "#f7f9fb",
+                      "on-primary": "#ffffff",
+                      "tertiary": "#000000",
+                      "tertiary-fixed": "#d8e2ff",
+                      "inverse-primary": "#bec6e0",
+                      "primary-fixed": "#dae2fd"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "stack-sm": "8px",
+                      "gutter": "24px",
+                      "sidebar-width": "260px",
+                      "margin-desktop": "32px",
+                      "container-max": "1440px",
+                      "stack-md": "16px",
+                      "margin-mobile": "16px",
+                      "stack-lg": "32px"
+              },
+              "fontFamily": {
+                      "data-mono": ["JetBrains Mono"],
+                      "body-lg": ["Inter"],
+                      "headline-sm": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "body-sm": ["Inter"],
+                      "headline-lg-mobile": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "body-md": ["Inter"],
+                      "label-caps": ["Inter"]
+              },
+              "fontSize": {
+                      "data-mono": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                      "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+              }
+            },
+          },
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .chart-gradient {
+            background: linear-gradient(180deg, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 100%);
+        }
+        .clinical-shadow {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+        }
+        body {
+            background-color: #f7f9fb;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface">
+<!-- SideNavBar Shell -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-stack-md gap-stack-sm z-40 bg-medical-white dark:bg-surface-container border-r border-border-subtle dark:border-outline-variant w-sidebar-width">
+<div class="mb-stack-lg px-2">
+<h1 class="font-headline-sm text-headline-sm font-bold text-surgical-blue">MedVault Pro</h1>
+<p class="text-label-caps font-label-caps text-professional-slate uppercase tracking-wider">Clinical Intelligence</p>
+</div>
+<button class="mb-4 flex items-center justify-center gap-2 bg-surgical-blue text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition-all">
+<span class="material-symbols-outlined">add</span>
+<span>New Upload</span>
+</button>
+<nav class="flex flex-col gap-1 flex-1">
+<!-- Active Tab: Dashboard -->
+<a class="flex items-center gap-3 px-4 py-3 bg-surface-container-low dark:bg-secondary-container text-surgical-blue dark:text-on-secondary-container font-semibold rounded-lg translate-x-1 duration-150" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-label-caps font-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">upload_file</span>
+<span class="text-label-caps font-label-caps">Ingestion</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">database</span>
+<span class="text-label-caps font-label-caps">Records</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">terminal</span>
+<span class="text-label-caps font-label-caps">SQL Console</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="text-label-caps font-label-caps">Security</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-border-subtle pt-4 flex flex-col gap-1">
+<a class="flex items-center gap-3 px-4 py-2 text-professional-slate hover:bg-surface-bright rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="text-label-caps font-label-caps">Help Center</span>
+</a>
+<a class="flex items-center gap-3 px-4 py-2 text-error-crimson hover:bg-error-container rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="text-label-caps font-label-caps">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="ml-sidebar-width min-h-screen p-margin-desktop bg-background">
+<!-- Top Header -->
+<header class="flex justify-between items-center mb-stack-lg">
+<div>
+<h2 class="font-headline-md text-headline-md text-primary">Clinical Overview</h2>
+<p class="text-body-md text-professional-slate">System Status: All pipelines operational</p>
+</div>
+<div class="flex items-center gap-4">
+<div class="relative">
+<span class="material-symbols-outlined text-professional-slate p-2 hover:bg-surface-container transition-colors rounded-full cursor-pointer">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error-crimson rounded-full"></span>
+</div>
+<div class="h-10 w-10 rounded-full border-2 border-surgical-blue p-0.5">
+<img alt="Clinician profile avatar" class="w-full h-full rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBUHSc6F7blxwcSlkNFEXl3CiEHthex50l6KvrgMTAUUAngpzrRkvR0iTFhSJ0v24tQJfos2uq3SritB5aFhSYvFCm_Nbc4dZXtJRL9iu5GjsXXVD7MsHdb6Xf7jqrq3lqYbR9NGdinQrXbNZeSARB3sh8zOon6-n_k-kdo0GeN_hj_XSYvENhAP_QqxKEYgeLpbE9moxmlsLZjuY6IR3DuR2ntA9aE6ulhXOVDrsRGhWPzrYLUMRMAVfJ0Z3tZYS6uXk46hgRm_w"/>
+</div>
+</div>
+</header>
+<!-- KPI Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter mb-gutter">
+<!-- KPI 1: Total Ingested Records -->
+<div class="bg-medical-white p-stack-md rounded-lg clinical-shadow border border-border-subtle relative overflow-hidden group">
+<div class="flex justify-between items-start mb-2">
+<span class="text-label-caps font-label-caps text-professional-slate uppercase">Total Ingested Records</span>
+<span class="material-symbols-outlined text-surgical-blue opacity-20 group-hover:opacity-100 transition-opacity">storage</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">12.8M</span>
+<span class="text-body-sm text-secondary flex items-center">
+<span class="material-symbols-outlined text-sm">arrow_upward</span>
+                        14%
+                    </span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-surgical-blue w-[85%]"></div>
+</div>
+</div>
+<!-- KPI 2: Active Quarantine Count -->
+<div class="bg-medical-white p-stack-md rounded-lg clinical-shadow border border-border-subtle relative overflow-hidden group">
+<div class="flex justify-between items-start mb-2">
+<span class="text-label-caps font-label-caps text-professional-slate uppercase">Active Quarantine Count</span>
+<span class="material-symbols-outlined text-quarantine-amber opacity-20 group-hover:opacity-100 transition-opacity">warning</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">422</span>
+<span class="text-body-sm text-error-crimson flex items-center">
+<span class="material-symbols-outlined text-sm">priority_high</span>
+                        Manual Review
+                    </span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-quarantine-amber w-[40%]"></div>
+</div>
+</div>
+<!-- KPI 3: Data Lake Size -->
+<div class="bg-medical-white p-stack-md rounded-lg clinical-shadow border border-border-subtle relative overflow-hidden group">
+<div class="flex justify-between items-start mb-2">
+<span class="text-label-caps font-label-caps text-professional-slate uppercase">Data Lake Size</span>
+<span class="material-symbols-outlined text-secondary opacity-20 group-hover:opacity-100 transition-opacity">cloud_done</span>
+</div>
+<div class="flex items-baseline gap-2">
+<span class="font-display-lg text-display-lg text-primary">8.4 PB</span>
+<span class="text-body-sm text-professional-slate">of 10 PB Capacity</span>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-secondary w-[84%]"></div>
+</div>
+</div>
+</div>
+<!-- Bento Layout: Chart and Live Feed -->
+<div class="grid grid-cols-12 gap-gutter">
+<!-- Main Chart Area -->
+<div class="col-span-12 lg:col-span-8 bg-medical-white p-stack-lg rounded-lg clinical-shadow border border-border-subtle">
+<div class="flex justify-between items-center mb-stack-lg">
+<h3 class="font-headline-sm text-headline-sm text-primary">Data Ingestion Volume Over Time</h3>
+<div class="flex gap-2">
+<button class="px-3 py-1 text-label-caps font-label-caps bg-surface-container-low text-surgical-blue rounded">24H</button>
+<button class="px-3 py-1 text-label-caps font-label-caps text-professional-slate hover:bg-surface-container-low transition-colors rounded">7D</button>
+<button class="px-3 py-1 text-label-caps font-label-caps text-professional-slate hover:bg-surface-container-low transition-colors rounded">30D</button>
+</div>
+</div>
+<div class="h-64 w-full relative">
+<!-- Placeholder for the actual line chart visual -->
+<div class="absolute inset-0 flex items-end justify-between px-4 pb-2 border-b border-l border-border-subtle">
+<!-- Simulated Chart Bars/Lines with pure Tailwind -->
+<div class="w-8 bg-surgical-blue/20 rounded-t-sm h-[40%] transition-all hover:h-[45%]"></div>
+<div class="w-8 bg-surgical-blue/30 rounded-t-sm h-[55%] transition-all hover:h-[60%]"></div>
+<div class="w-8 bg-surgical-blue/40 rounded-t-sm h-[45%] transition-all hover:h-[50%]"></div>
+<div class="w-8 bg-surgical-blue/50 rounded-t-sm h-[70%] transition-all hover:h-[75%]"></div>
+<div class="w-8 bg-surgical-blue/60 rounded-t-sm h-[85%] transition-all hover:h-[90%]"></div>
+<div class="w-8 bg-surgical-blue/70 rounded-t-sm h-[60%] transition-all hover:h-[65%]"></div>
+<div class="w-8 bg-surgical-blue/80 rounded-t-sm h-[95%] transition-all hover:h-[100%]"></div>
+<div class="w-8 bg-surgical-blue/90 rounded-t-sm h-[75%] transition-all hover:h-[80%]"></div>
+<div class="w-8 bg-surgical-blue rounded-t-sm h-[80%] transition-all hover:h-[85%]"></div>
+</div>
+<!-- Chart Overlay -->
+<div class="absolute top-0 left-0 w-full h-full chart-gradient pointer-events-none"></div>
+</div>
+<div class="mt-4 flex justify-between text-body-sm text-professional-slate">
+<span>00:00</span>
+<span>04:00</span>
+<span>08:00</span>
+<span>12:00</span>
+<span>16:00</span>
+<span>20:00</span>
+<span>23:59</span>
+</div>
+</div>
+<!-- Live Pipeline Activity Feed -->
+<div class="col-span-12 lg:col-span-4 bg-medical-white rounded-lg clinical-shadow border border-border-subtle flex flex-col">
+<div class="p-stack-md border-b border-border-subtle bg-surface-bright flex justify-between items-center rounded-t-lg">
+<h3 class="font-headline-sm text-headline-sm text-primary">Live Pipeline Activity</h3>
+<span class="flex items-center gap-2">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="text-label-caps font-label-caps text-secondary">LIVE</span>
+</span>
+</div>
+<div class="p-stack-md flex-1 overflow-y-auto space-y-4 max-h-[400px]">
+<!-- Activity Item 1 -->
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-secondary text-lg">check_circle</span>
+</div>
+<div>
+<p class="text-body-md font-semibold text-primary">Ingestion Task #9822 Completed</p>
+<p class="text-body-sm text-professional-slate">St. Jude Medical Center • 14,202 HL7 Records</p>
+<span class="text-[10px] font-data-mono text-professional-slate uppercase">2m ago</span>
+</div>
+</div>
+<!-- Activity Item 2 -->
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-surgical-blue text-lg">sync</span>
+</div>
+<div>
+<p class="text-body-md font-semibold text-primary">Normalizing Radiology Images</p>
+<p class="text-body-sm text-professional-slate">Processing Batch DICOM_3229 • 88%</p>
+<span class="text-[10px] font-data-mono text-professional-slate uppercase">Now</span>
+</div>
+</div>
+<!-- Activity Item 3 -->
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-quarantine-amber text-lg">coronavirus</span>
+</div>
+<div>
+<p class="text-body-md font-semibold text-primary">Schema Mismatch Detected</p>
+<p class="text-body-sm text-professional-slate">Quarantining 12 records from LabNexus API</p>
+<span class="text-[10px] font-data-mono text-professional-slate uppercase">12m ago</span>
+</div>
+</div>
+<!-- Activity Item 4 -->
+<div class="flex gap-3">
+<div class="mt-1">
+<span class="material-symbols-outlined text-secondary text-lg">check_circle</span>
+</div>
+<div>
+<p class="text-body-md font-semibold text-primary">System Backup Success</p>
+<p class="text-body-sm text-professional-slate">Regional Node: East-01 • 2.1 TB Encrypted</p>
+<span class="text-[10px] font-data-mono text-professional-slate uppercase">45m ago</span>
+</div>
+</div>
+</div>
+<div class="p-stack-md border-t border-border-subtle bg-surface-container-low rounded-b-lg">
+<button class="w-full text-center text-label-caps font-label-caps text-surgical-blue hover:underline">View All Pipeline Logs</button>
+</div>
+</div>
+</div>
+<!-- Recent Records Table (High-End Density) -->
+<div class="mt-gutter bg-medical-white rounded-lg clinical-shadow border border-border-subtle overflow-hidden">
+<div class="p-stack-md flex justify-between items-center border-b border-border-subtle">
+<h3 class="font-headline-sm text-headline-sm text-primary">Recent Data Streams</h3>
+<div class="flex gap-2">
+<div class="relative">
+<input class="pl-8 pr-4 py-1.5 bg-surface-container-low border border-border-subtle rounded-md text-body-sm focus:ring-2 focus:ring-surgical-blue/20 outline-none w-48" placeholder="Filter by source..." type="text"/>
+<span class="material-symbols-outlined absolute left-2 top-1.5 text-professional-slate text-lg">search</span>
+</div>
+<button class="flex items-center gap-1 px-3 py-1.5 border border-border-subtle rounded-md text-body-sm hover:bg-surface-bright transition-colors">
+<span class="material-symbols-outlined text-lg">filter_list</span>
+<span>Sort</span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low border-b border-border-subtle">
+<tr>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase">Source Provider</th>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase">Type</th>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase">Timestamp</th>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase">Volume</th>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase">Health Index</th>
+<th class="px-stack-md py-3 text-label-caps font-label-caps text-professional-slate uppercase text-right">Action</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle">
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surgical-blue/10 flex items-center justify-center text-surgical-blue font-bold">MS</div>
+<span class="font-semibold text-primary">Mayo Systems</span>
+</div>
+</td>
+<td class="px-stack-md py-4">
+<span class="px-2 py-1 bg-surface-container-highest text-professional-slate text-[10px] font-bold rounded">HL7-FHIR</span>
+</td>
+<td class="px-stack-md py-4 text-body-sm text-professional-slate font-data-mono">2023-11-24 09:12:04</td>
+<td class="px-stack-md py-4 text-body-sm font-semibold">1.2 GB</td>
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-body-sm text-secondary">99.2% Valid</span>
+</div>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="p-1 hover:bg-surface-container rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-professional-slate">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-surgical-blue/10 flex items-center justify-center text-surgical-blue font-bold">KC</div>
+<span class="font-semibold text-primary">Kaiser Clinical</span>
+</div>
+</td>
+<td class="px-stack-md py-4">
+<span class="px-2 py-1 bg-surface-container-highest text-professional-slate text-[10px] font-bold rounded">DICOM</span>
+</td>
+<td class="px-stack-md py-4 text-body-sm text-professional-slate font-data-mono">2023-11-24 08:45:11</td>
+<td class="px-stack-md py-4 text-body-sm font-semibold">18.5 GB</td>
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+<span class="text-body-sm text-secondary">100% Valid</span>
+</div>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="p-1 hover:bg-surface-container rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-professional-slate">more_vert</span>
+</button>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-quarantine-amber/10 flex items-center justify-center text-quarantine-amber font-bold">LN</div>
+<span class="font-semibold text-primary">LabNexus</span>
+</div>
+</td>
+<td class="px-stack-md py-4">
+<span class="px-2 py-1 bg-surface-container-highest text-professional-slate text-[10px] font-bold rounded">JSON-API</span>
+</td>
+<td class="px-stack-md py-4 text-body-sm text-professional-slate font-data-mono">2023-11-24 08:30:00</td>
+<td class="px-stack-md py-4 text-body-sm font-semibold">256 MB</td>
+<td class="px-stack-md py-4">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-quarantine-amber"></span>
+<span class="text-body-sm text-quarantine-amber">84.5% (Warning)</span>
+</div>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="p-1 hover:bg-surface-container rounded-full opacity-0 group-hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined text-professional-slate">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<script>
+        // Micro-interaction for sidebar tabs
+        document.querySelectorAll('aside nav a').forEach(tab => {
+            tab.addEventListener('click', (e) => {
+                document.querySelectorAll('aside nav a').forEach(t => {
+                    t.classList.remove('bg-surface-container-low', 'dark:bg-secondary-container', 'text-surgical-blue', 'dark:text-on-secondary-container', 'font-semibold', 'translate-x-1');
+                    t.classList.add('text-professional-slate', 'dark:text-on-surface-variant');
+                });
+                tab.classList.add('bg-surface-container-low', 'dark:bg-secondary-container', 'text-surgical-blue', 'dark:text-on-secondary-container', 'font-semibold', 'translate-x-1');
+                tab.classList.remove('text-professional-slate', 'dark:text-on-surface-variant');
+            });
+        });
+
+        // Simple dashboard real-time data flicker simulation
+        setInterval(() => {
+            const feed = document.querySelector('.overflow-y-auto');
+            if (feed) {
+                // Simulate a small highlight on the feed to show it's "live"
+                feed.style.opacity = '0.9';
+                setTimeout(() => feed.style.opacity = '1', 100);
+            }
+        }, 15000);
+    </script>
+</body></html>

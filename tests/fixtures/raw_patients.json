@@ -1,0 +1,22 @@
+{
+  "patients": [
+    {
+      "patient_id": "P-401",
+      "name": " Sarah Jenkins ",
+      "dob": "12-04-1975",
+      "diagnosis": "m54.5",
+      "visit_date": "2026-05-18",
+      "ssn": "999887777",
+      "mrn": "MRN0001"
+    },
+    {
+      "patient_id": "P-402",
+      "name": "Emily Watson",
+      "dob": "1983-09-22",
+      "diagnosis": "",
+      "visit_date": "2026-05-20",
+      "ssn": "111-22-3333",
+      "mrn": "MRN0002"
+    }
+  ]
+}

@@ -1,0 +1,232 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.1",
+  "serial": 30,
+  "lineage": "191e6617-27e0-da2b-897c-9c154948e7f4",
+  "outputs": {
+    "athena_workgroup": {
+      "value": "medvault-dev-workgroup",
+      "type": "string"
+    },
+    "cloudtrail_name": {
+      "value": "medvault-dev-audit-trail",
+      "type": "string"
+    },
+    "dynamodb_table": {
+      "value": "medvault-dev-patient-lookup",
+      "type": "string"
+    },
+    "glue_database": {
+      "value": "medvault_dev_db",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "mode": "data",
+      "type": "aws_caller_identity",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "account_id": "917714910805",
+            "arn": "arn:aws:iam::917714910805:user/terraformUser",
+            "id": "917714910805",
+            "user_id": "AIDA5LLASHZK3PN73M6K3"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "data",
+      "type": "aws_region",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "description": "Asia Pacific (Mumbai)",
+            "endpoint": "ec2.ap-south-1.amazonaws.com",
+            "id": "ap-south-1",
+            "name": "ap-south-1"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_sns_topic",
+      "name": "alerts",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "application_failure_feedback_role_arn": "",
+            "application_success_feedback_role_arn": "",
+            "application_success_feedback_sample_rate": 0,
+            "archive_policy": "",
+            "arn": "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts",
+            "beginning_archive_time": "",
+            "content_based_deduplication": false,
+            "delivery_policy": "",
+            "display_name": "",
+            "fifo_throughput_scope": "",
+            "fifo_topic": false,
+            "firehose_failure_feedback_role_arn": "",
+            "firehose_success_feedback_role_arn": "",
+            "firehose_success_feedback_sample_rate": 0,
+            "http_failure_feedback_role_arn": "",
+            "http_success_feedback_role_arn": "",
+            "http_success_feedback_sample_rate": 0,
+            "id": "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts",
+            "kms_master_key_id": "",
+            "lambda_failure_feedback_role_arn": "",
+            "lambda_success_feedback_role_arn": "",
+            "lambda_success_feedback_sample_rate": 0,
+            "name": "medvault-dev-pipeline-alerts",
+            "name_prefix": "",
+            "owner": "917714910805",
+            "policy": "{\"Id\":\"__default_policy_ID\",\"Statement\":[{\"Action\":[\"SNS:GetTopicAttributes\",\"SNS:SetTopicAttributes\",\"SNS:AddPermission\",\"SNS:RemovePermission\",\"SNS:DeleteTopic\",\"SNS:Subscribe\",\"SNS:ListSubscriptionsByTopic\",\"SNS:Publish\"],\"Condition\":{\"StringEquals\":{\"AWS:SourceOwner\":\"917714910805\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Resource\":\"arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts\",\"Sid\":\"__default_statement_ID\"}],\"Version\":\"2008-10-17\"}",
+            "signature_version": 0,
+            "sqs_failure_feedback_role_arn": "",
+            "sqs_success_feedback_role_arn": "",
+            "sqs_success_feedback_sample_rate": 0,
+            "tags": {
+              "Name": "medvault-dev-pipeline-alerts",
+              "Purpose": "Pipeline error notifications"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-pipeline-alerts",
+              "Project": "medvault",
+              "Purpose": "Pipeline error notifications"
+            },
+            "tracing_config": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA=="
+        }
+      ]
+    },
+    {
+      "module": "module.eventbridge",
+      "mode": "managed",
+      "type": "aws_cloudwatch_event_rule",
+      "name": "fhir_schedule",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:events:ap-south-1:917714910805:rule/medvault-dev-fhir-schedule",
+            "description": "Trigger FHIR API pull every 6 hours",
+            "event_bus_name": "default",
+            "event_pattern": null,
+            "force_destroy": false,
+            "id": "medvault-dev-fhir-schedule",
+            "is_enabled": true,
+            "name": "medvault-dev-fhir-schedule",
+            "name_prefix": "",
+            "role_arn": "",
+            "schedule_expression": "rate(6 hours)",
+            "state": "ENABLED",
+            "tags": {
+              "Name": "medvault-dev-fhir-schedule",
+              "Purpose": "Automated FHIR data ingestion"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-fhir-schedule",
+              "Project": "medvault",
+              "Purpose": "Automated FHIR data ingestion"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ=="
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "data",
+      "type": "archive_file",
+      "name": "fhir_zip",
+      "provider": "provider[\"registry.terraform.io/hashicorp/archive\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "exclude_symlink_directories": null,
+            "excludes": null,
+            "id": "dfc0058debfdd3b3f4a825e0b4297ae63e864617",
+            "output_base64sha256": "Zo+cNRMp5WYmQZRp+0aPHwYy/P5/1Vy8VR9TkERj+2U=",
+            "output_base64sha512": "KCSH6PH3isbIaZ0P5R6XPg/l6Eg5kpGGEIAkD8677b9hdwXmMnaHG3nXEK5CKPoelSj7mICtSZ1lfsgBng/u7Q==",
+            "output_file_mode": null,
+            "output_md5": "a4eba70bf98917c6a04b2f006e974033",
+            "output_path": "./builds/fhir.zip",
+            "output_sha": "dfc0058debfdd3b3f4a825e0b4297ae63e864617",
+            "output_sha256": "668f9c351329e56626419469fb468f1f0632fcfe7fd55cbc551f53904463fb65",
+            "output_sha512": "282487e8f1f78ac6c8699d0fe51e973e0fe5e848399291861080240fcebbedbf617705e63276871b79d710ae4228fa1e9528fb9880ad499d657ec8019e0feeed",
+            "output_size": 2367,
+            "source": [],
+            "source_content": null,
+            "source_content_filename": null,
+            "source_dir": null,
+            "source_file": "./../../lambda/handlers/fhir_ingestion.py",
+            "type": "zip"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "data",
+      "type": "archive_file",
+      "name": "pipeline_zip",
+      "provider": "provider[\"registry.terraform.io/hashicorp/archive\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "exclude_symlink_directories": null,
+            "excludes": null,
+            "id": "662553fd4a0e9b0fa54af80bc5321db7ef95faaf",
+            "output_base64sha256": "Afde+fb8Qobqbw33ZxBDxQFs+0YTrKYAXN510VC5p0E=",
+            "output_base64sha512": "3UorPbrCK45IY716bxvGtypAQBOpXOAQ4LDlW73atASSZPW6PML/R4LLa50rlLSoegJ9yO+AwiQAIXFtD9Ys6g==",
+            "output_file_mode": null,
+            "output_md5": "3d6b563047145216d3fcc7b644bcab66",
+            "output_path": "./builds/pipeline.zip",
+            "output_sha": "662553fd4a0e9b0fa54af80bc5321db7ef95faaf",
+            "output_sha256": "01f75ef9f6fc4286ea6f0df7671043c5016cfb4613aca6005cde75d150b9a741",
+            "output_sha512": "dd4a2b3dbac22b8e4863bd7a6f1bc6b72a404013a95ce010e0b0e55bbddab4049264f5ba3cc2ff4782cb6b9d2b94b4a87a027dc8ef80c2240021716d0fd62cea",
+            "output_size": 8348,
+            "source": [],
+            "source_content": null,
+            "source_content_filename": null,
+            "source_dir": "./../../lambda/handlers",
+            "source_file": null,
+            "type": "zip"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

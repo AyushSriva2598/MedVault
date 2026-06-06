@@ -1,0 +1,2 @@
+patient_id,patient_name,name_hash,dob,diagnosis,visit_date,ssn_masked,mrn_masked,ssn,mrn,age,_source_file,_processed_at,_pipeline_run_id,_transforms_applied,_auto_fixes,_version,_source
+P-401,Sarah Jenkins,d248db1052bf0a527523fe5be56e5e71cb9e15fcab7820d6c70637f8066beaee,1975-04-12,M545,2026-05-18,*****7777,***0001,999887777,MRN0001,51,raw_patients.json,2026-06-03 18:07:08,run_20260603180708,"hash,mask",2,1,clinical_portal

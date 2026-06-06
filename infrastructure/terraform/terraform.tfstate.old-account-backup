@@ -1,0 +1,2837 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.1",
+  "serial": 302,
+  "lineage": "4fa4b4cd-fcda-74e9-0d64-f3275e6df7f8",
+  "outputs": {
+    "athena_workgroup": {
+      "value": "medvault-dev-workgroup",
+      "type": "string"
+    },
+    "cloudtrail_name": {
+      "value": "medvault-dev-audit-trail",
+      "type": "string"
+    },
+    "dynamodb_table": {
+      "value": "medvault-dev-patient-lookup",
+      "type": "string"
+    },
+    "glue_database": {
+      "value": "medvault_dev_db",
+      "type": "string"
+    },
+    "lambda_fhir_arn": {
+      "value": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion",
+      "type": "string"
+    },
+    "lambda_pipeline_arn": {
+      "value": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline",
+      "type": "string"
+    },
+    "s3_bucket_name": {
+      "value": "medvault-dev-data-lake-917714910805",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "mode": "data",
+      "type": "aws_caller_identity",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "account_id": "917714910805",
+            "arn": "arn:aws:iam::917714910805:user/terraformUser",
+            "id": "917714910805",
+            "user_id": "AIDA5LLASHZK3PN73M6K3"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "data",
+      "type": "aws_region",
+      "name": "current",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "description": "Asia Pacific (Mumbai)",
+            "endpoint": "ec2.ap-south-1.amazonaws.com",
+            "id": "ap-south-1",
+            "name": "ap-south-1"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "module": "module.athena",
+      "mode": "managed",
+      "type": "aws_athena_workgroup",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:athena:ap-south-1:917714910805:workgroup/medvault-dev-workgroup",
+            "configuration": [
+              {
+                "bytes_scanned_cutoff_per_query": 104857600,
+                "enforce_workgroup_configuration": true,
+                "engine_version": [
+                  {
+                    "effective_engine_version": "Athena engine version 3",
+                    "selected_engine_version": "AUTO"
+                  }
+                ],
+                "execution_role": "",
+                "publish_cloudwatch_metrics_enabled": true,
+                "requester_pays_enabled": false,
+                "result_configuration": [
+                  {
+                    "acl_configuration": [],
+                    "encryption_configuration": [
+                      {
+                        "encryption_option": "SSE_S3",
+                        "kms_key_arn": ""
+                      }
+                    ],
+                    "expected_bucket_owner": "",
+                    "output_location": "s3://medvault-dev-athena-results-917714910805/results/"
+                  }
+                ]
+              }
+            ],
+            "description": "",
+            "force_destroy": false,
+            "id": "medvault-dev-workgroup",
+            "name": "medvault-dev-workgroup",
+            "state": "ENABLED",
+            "tags": {
+              "Name": "medvault-dev-athena-workgroup",
+              "Purpose": "SQL analytics on healthcare data"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-athena-workgroup",
+              "Project": "medvault",
+              "Purpose": "SQL analytics on healthcare data"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudtrail",
+      "mode": "managed",
+      "type": "aws_cloudtrail",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "advanced_event_selector": [],
+            "arn": "arn:aws:cloudtrail:ap-south-1:917714910805:trail/medvault-dev-audit-trail",
+            "cloud_watch_logs_group_arn": "",
+            "cloud_watch_logs_role_arn": "",
+            "enable_log_file_validation": false,
+            "enable_logging": true,
+            "event_selector": [
+              {
+                "data_resource": [
+                  {
+                    "type": "AWS::S3::Object",
+                    "values": [
+                      "arn:aws:s3:::medvault-dev-data-lake-917714910805/"
+                    ]
+                  }
+                ],
+                "exclude_management_event_sources": [],
+                "include_management_events": true,
+                "read_write_type": "All"
+              },
+              {
+                "data_resource": [
+                  {
+                    "type": "AWS::Lambda::Function",
+                    "values": [
+                      "arn:aws:lambda"
+                    ]
+                  }
+                ],
+                "exclude_management_event_sources": [],
+                "include_management_events": false,
+                "read_write_type": "All"
+              }
+            ],
+            "home_region": "ap-south-1",
+            "id": "arn:aws:cloudtrail:ap-south-1:917714910805:trail/medvault-dev-audit-trail",
+            "include_global_service_events": true,
+            "insight_selector": [],
+            "is_multi_region_trail": false,
+            "is_organization_trail": false,
+            "kms_key_id": "",
+            "name": "medvault-dev-audit-trail",
+            "s3_bucket_name": "medvault-dev-cloudtrail-logs-917714910805",
+            "s3_key_prefix": "",
+            "sns_topic_arn": "",
+            "sns_topic_name": "",
+            "tags": {
+              "Name": "medvault-dev-audit-trail",
+              "Purpose": "HIPAA compliance audit logging"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-audit-trail",
+              "Project": "medvault",
+              "Purpose": "HIPAA compliance audit logging"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudtrail.aws_s3_bucket.trail_logs",
+            "module.cloudtrail.aws_s3_bucket_policy.trail_logs",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudtrail",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "trail_logs",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "acceleration_status": "",
+            "acl": null,
+            "arn": "arn:aws:s3:::medvault-dev-cloudtrail-logs-917714910805",
+            "bucket": "medvault-dev-cloudtrail-logs-917714910805",
+            "bucket_domain_name": "medvault-dev-cloudtrail-logs-917714910805.s3.amazonaws.com",
+            "bucket_prefix": "",
+            "bucket_regional_domain_name": "medvault-dev-cloudtrail-logs-917714910805.s3.ap-south-1.amazonaws.com",
+            "cors_rule": [],
+            "force_destroy": false,
+            "grant": [
+              {
+                "id": "9923543e1249628a1cbef9c4e0b283b68481b56bb4adda28f8c5026305130a3c",
+                "permissions": [
+                  "FULL_CONTROL"
+                ],
+                "type": "CanonicalUser",
+                "uri": ""
+              }
+            ],
+            "hosted_zone_id": "Z11RGJOFQNVJUP",
+            "id": "medvault-dev-cloudtrail-logs-917714910805",
+            "lifecycle_rule": [],
+            "logging": [],
+            "object_lock_configuration": [],
+            "object_lock_enabled": false,
+            "policy": "{\"Statement\":[{\"Action\":\"s3:GetBucketAcl\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::medvault-dev-cloudtrail-logs-917714910805\",\"Sid\":\"AWSCloudTrailAclCheck\"},{\"Action\":\"s3:PutObject\",\"Condition\":{\"StringEquals\":{\"s3:x-amz-acl\":\"bucket-owner-full-control\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::medvault-dev-cloudtrail-logs-917714910805/AWSLogs/917714910805/*\",\"Sid\":\"AWSCloudTrailWrite\"}],\"Version\":\"2012-10-17\"}",
+            "region": "ap-south-1",
+            "replication_configuration": [],
+            "request_payer": "BucketOwner",
+            "server_side_encryption_configuration": [
+              {
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "kms_master_key_id": "",
+                        "sse_algorithm": "AES256"
+                      }
+                    ],
+                    "bucket_key_enabled": false
+                  }
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "medvault-dev-cloudtrail-logs",
+              "Purpose": "HIPAA audit trail storage"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-cloudtrail-logs",
+              "Project": "medvault",
+              "Purpose": "HIPAA audit trail storage"
+            },
+            "timeouts": null,
+            "versioning": [
+              {
+                "enabled": false,
+                "mfa_delete": false
+              }
+            ],
+            "website": [],
+            "website_domain": null,
+            "website_endpoint": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudtrail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_policy",
+      "name": "trail_logs",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "medvault-dev-cloudtrail-logs-917714910805",
+            "id": "medvault-dev-cloudtrail-logs-917714910805",
+            "policy": "{\"Statement\":[{\"Action\":\"s3:GetBucketAcl\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::medvault-dev-cloudtrail-logs-917714910805\",\"Sid\":\"AWSCloudTrailAclCheck\"},{\"Action\":\"s3:PutObject\",\"Condition\":{\"StringEquals\":{\"s3:x-amz-acl\":\"bucket-owner-full-control\"}},\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Resource\":\"arn:aws:s3:::medvault-dev-cloudtrail-logs-917714910805/AWSLogs/917714910805/*\",\"Sid\":\"AWSCloudTrailWrite\"}],\"Version\":\"2012-10-17\"}"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudtrail.aws_s3_bucket.trail_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudtrail",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "trail_logs",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "bucket": "medvault-dev-cloudtrail-logs-917714910805",
+            "id": "medvault-dev-cloudtrail-logs-917714910805",
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudtrail.aws_s3_bucket.trail_logs"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_cloudwatch_dashboard",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "dashboard_arn": "arn:aws:cloudwatch::917714910805:dashboard/medvault-dev-pipeline-health",
+            "dashboard_body": "{\"widgets\":[{\"height\":6,\"properties\":{\"metrics\":[[\"AWS/Lambda\",\"Invocations\",\"FunctionName\",\"medvault-dev-validate-pipeline\",{\"color\":\"#4fdbc8\",\"stat\":\"Sum\"}],[\"AWS/Lambda\",\"Errors\",\"FunctionName\",\"medvault-dev-validate-pipeline\",{\"color\":\"#ff6b6b\",\"stat\":\"Sum\"}]],\"period\":300,\"region\":\"ap-south-1\",\"title\":\"Pipeline Invocations \u0026 Errors\",\"view\":\"timeSeries\"},\"type\":\"metric\",\"width\":12,\"x\":0,\"y\":0},{\"height\":6,\"properties\":{\"metrics\":[[\"AWS/Lambda\",\"Duration\",\"FunctionName\",\"medvault-dev-validate-pipeline\",{\"color\":\"#748ffc\",\"stat\":\"Average\"}],[\"AWS/Lambda\",\"Duration\",\"FunctionName\",\"medvault-dev-validate-pipeline\",{\"color\":\"#ffd43b\",\"stat\":\"Maximum\"}]],\"period\":300,\"region\":\"ap-south-1\",\"title\":\"Pipeline Duration (ms)\",\"view\":\"timeSeries\"},\"type\":\"metric\",\"width\":12,\"x\":12,\"y\":0},{\"height\":6,\"properties\":{\"metrics\":[[\"AWS/Lambda\",\"Invocations\",\"FunctionName\",\"medvault-dev-fhir-ingestion\",{\"color\":\"#4fdbc8\",\"stat\":\"Sum\"}],[\"AWS/Lambda\",\"Errors\",\"FunctionName\",\"medvault-dev-fhir-ingestion\",{\"color\":\"#ff6b6b\",\"stat\":\"Sum\"}]],\"period\":3600,\"region\":\"ap-south-1\",\"title\":\"FHIR Ingestion\",\"view\":\"timeSeries\"},\"type\":\"metric\",\"width\":12,\"x\":0,\"y\":6}]}",
+            "dashboard_name": "medvault-dev-pipeline-health",
+            "id": "medvault-dev-pipeline-health"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.fhir_ingestion",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_cloudwatch_metric_alarm",
+      "name": "fhir_errors",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "actions_enabled": true,
+            "alarm_actions": [
+              "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts"
+            ],
+            "alarm_description": "FHIR ingestion Lambda errors detected",
+            "alarm_name": "medvault-dev-fhir-errors",
+            "arn": "arn:aws:cloudwatch:ap-south-1:917714910805:alarm:medvault-dev-fhir-errors",
+            "comparison_operator": "GreaterThanThreshold",
+            "datapoints_to_alarm": 0,
+            "dimensions": {
+              "FunctionName": "medvault-dev-fhir-ingestion"
+            },
+            "evaluate_low_sample_count_percentiles": "",
+            "evaluation_periods": 1,
+            "extended_statistic": "",
+            "id": "medvault-dev-fhir-errors",
+            "insufficient_data_actions": [],
+            "metric_name": "Errors",
+            "metric_query": [],
+            "namespace": "AWS/Lambda",
+            "ok_actions": [],
+            "period": 300,
+            "statistic": "Sum",
+            "tags": {
+              "Name": "medvault-dev-fhir-error-alarm"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-fhir-error-alarm",
+              "Project": "medvault"
+            },
+            "threshold": 0,
+            "threshold_metric_id": "",
+            "treat_missing_data": "missing",
+            "unit": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudwatch.aws_sns_topic.alerts",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.fhir_ingestion",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_cloudwatch_metric_alarm",
+      "name": "pipeline_duration",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "actions_enabled": true,
+            "alarm_actions": [
+              "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts"
+            ],
+            "alarm_description": "Pipeline approaching timeout — consider optimizing",
+            "alarm_name": "medvault-dev-pipeline-duration",
+            "arn": "arn:aws:cloudwatch:ap-south-1:917714910805:alarm:medvault-dev-pipeline-duration",
+            "comparison_operator": "GreaterThanThreshold",
+            "datapoints_to_alarm": 0,
+            "dimensions": {
+              "FunctionName": "medvault-dev-validate-pipeline"
+            },
+            "evaluate_low_sample_count_percentiles": "",
+            "evaluation_periods": 1,
+            "extended_statistic": "",
+            "id": "medvault-dev-pipeline-duration",
+            "insufficient_data_actions": [],
+            "metric_name": "Duration",
+            "metric_query": [],
+            "namespace": "AWS/Lambda",
+            "ok_actions": [],
+            "period": 300,
+            "statistic": "Maximum",
+            "tags": {
+              "Name": "medvault-dev-pipeline-duration-alarm"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-pipeline-duration-alarm",
+              "Project": "medvault"
+            },
+            "threshold": 240000,
+            "threshold_metric_id": "",
+            "treat_missing_data": "missing",
+            "unit": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudwatch.aws_sns_topic.alerts",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_cloudwatch_metric_alarm",
+      "name": "pipeline_errors",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "actions_enabled": true,
+            "alarm_actions": [
+              "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts"
+            ],
+            "alarm_description": "Pipeline Lambda function errors detected",
+            "alarm_name": "medvault-dev-pipeline-errors",
+            "arn": "arn:aws:cloudwatch:ap-south-1:917714910805:alarm:medvault-dev-pipeline-errors",
+            "comparison_operator": "GreaterThanThreshold",
+            "datapoints_to_alarm": 0,
+            "dimensions": {
+              "FunctionName": "medvault-dev-validate-pipeline"
+            },
+            "evaluate_low_sample_count_percentiles": "",
+            "evaluation_periods": 1,
+            "extended_statistic": "",
+            "id": "medvault-dev-pipeline-errors",
+            "insufficient_data_actions": [],
+            "metric_name": "Errors",
+            "metric_query": [],
+            "namespace": "AWS/Lambda",
+            "ok_actions": [],
+            "period": 300,
+            "statistic": "Sum",
+            "tags": {
+              "Name": "medvault-dev-pipeline-error-alarm"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-pipeline-error-alarm",
+              "Project": "medvault"
+            },
+            "threshold": 0,
+            "threshold_metric_id": "",
+            "treat_missing_data": "missing",
+            "unit": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.cloudwatch.aws_sns_topic.alerts",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.cloudwatch",
+      "mode": "managed",
+      "type": "aws_sns_topic",
+      "name": "alerts",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "application_failure_feedback_role_arn": "",
+            "application_success_feedback_role_arn": "",
+            "application_success_feedback_sample_rate": 0,
+            "archive_policy": "",
+            "arn": "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts",
+            "beginning_archive_time": "",
+            "content_based_deduplication": false,
+            "delivery_policy": "",
+            "display_name": "",
+            "fifo_throughput_scope": "",
+            "fifo_topic": false,
+            "firehose_failure_feedback_role_arn": "",
+            "firehose_success_feedback_role_arn": "",
+            "firehose_success_feedback_sample_rate": 0,
+            "http_failure_feedback_role_arn": "",
+            "http_success_feedback_role_arn": "",
+            "http_success_feedback_sample_rate": 0,
+            "id": "arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts",
+            "kms_master_key_id": "",
+            "lambda_failure_feedback_role_arn": "",
+            "lambda_success_feedback_role_arn": "",
+            "lambda_success_feedback_sample_rate": 0,
+            "name": "medvault-dev-pipeline-alerts",
+            "name_prefix": "",
+            "owner": "917714910805",
+            "policy": "{\"Id\":\"__default_policy_ID\",\"Statement\":[{\"Action\":[\"SNS:GetTopicAttributes\",\"SNS:SetTopicAttributes\",\"SNS:AddPermission\",\"SNS:RemovePermission\",\"SNS:DeleteTopic\",\"SNS:Subscribe\",\"SNS:ListSubscriptionsByTopic\",\"SNS:Publish\"],\"Condition\":{\"StringEquals\":{\"AWS:SourceOwner\":\"917714910805\"}},\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"*\"},\"Resource\":\"arn:aws:sns:ap-south-1:917714910805:medvault-dev-pipeline-alerts\",\"Sid\":\"__default_statement_ID\"}],\"Version\":\"2008-10-17\"}",
+            "signature_version": 0,
+            "sqs_failure_feedback_role_arn": "",
+            "sqs_success_feedback_role_arn": "",
+            "sqs_success_feedback_sample_rate": 0,
+            "tags": {
+              "Name": "medvault-dev-pipeline-alerts",
+              "Purpose": "Pipeline error notifications"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-pipeline-alerts",
+              "Project": "medvault",
+              "Purpose": "Pipeline error notifications"
+            },
+            "tracing_config": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA=="
+        }
+      ]
+    },
+    {
+      "module": "module.dynamodb",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "audit_logs",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:dynamodb:ap-south-1:917714910805:table/medvault-dev-audit-logs",
+            "attribute": [
+              {
+                "name": "id",
+                "type": "S"
+              }
+            ],
+            "billing_mode": "PAY_PER_REQUEST",
+            "deletion_protection_enabled": false,
+            "global_secondary_index": [],
+            "hash_key": "id",
+            "id": "medvault-dev-audit-logs",
+            "import_table": [],
+            "local_secondary_index": [],
+            "name": "medvault-dev-audit-logs",
+            "on_demand_throughput": [],
+            "point_in_time_recovery": [
+              {
+                "enabled": false,
+                "recovery_period_in_days": 0
+              }
+            ],
+            "range_key": null,
+            "read_capacity": 0,
+            "replica": [],
+            "restore_date_time": null,
+            "restore_source_name": null,
+            "restore_source_table_arn": null,
+            "restore_to_latest_time": null,
+            "server_side_encryption": [],
+            "stream_arn": "",
+            "stream_enabled": false,
+            "stream_label": "",
+            "stream_view_type": "",
+            "table_class": "STANDARD",
+            "tags": {
+              "Name": "medvault-dev-audit-logs",
+              "Purpose": "DynamoDB replacement for audit_logs localdb"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-audit-logs",
+              "Project": "medvault",
+              "Purpose": "DynamoDB replacement for audit_logs localdb"
+            },
+            "timeouts": null,
+            "ttl": [
+              {
+                "attribute_name": "",
+                "enabled": false
+              }
+            ],
+            "write_capacity": 0
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    },
+    {
+      "module": "module.dynamodb",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "patient_lookup",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:dynamodb:ap-south-1:917714910805:table/medvault-dev-patient-lookup",
+            "attribute": [
+              {
+                "name": "patient_id",
+                "type": "S"
+              }
+            ],
+            "billing_mode": "PAY_PER_REQUEST",
+            "deletion_protection_enabled": false,
+            "global_secondary_index": [],
+            "hash_key": "patient_id",
+            "id": "medvault-dev-patient-lookup",
+            "import_table": [],
+            "local_secondary_index": [],
+            "name": "medvault-dev-patient-lookup",
+            "on_demand_throughput": [],
+            "point_in_time_recovery": [
+              {
+                "enabled": true,
+                "recovery_period_in_days": 35
+              }
+            ],
+            "range_key": null,
+            "read_capacity": 0,
+            "replica": [],
+            "restore_date_time": null,
+            "restore_source_name": null,
+            "restore_source_table_arn": null,
+            "restore_to_latest_time": null,
+            "server_side_encryption": [],
+            "stream_arn": "",
+            "stream_enabled": false,
+            "stream_label": "",
+            "stream_view_type": "",
+            "table_class": "STANDARD",
+            "tags": {
+              "Name": "medvault-dev-patient-lookup",
+              "Purpose": "Patient deduplication lookup table"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-patient-lookup",
+              "Project": "medvault",
+              "Purpose": "Patient deduplication lookup table"
+            },
+            "timeouts": null,
+            "ttl": [
+              {
+                "attribute_name": "",
+                "enabled": false
+              }
+            ],
+            "write_capacity": 0
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    },
+    {
+      "module": "module.dynamodb",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "patient_records",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:dynamodb:ap-south-1:917714910805:table/medvault-dev-patient-records",
+            "attribute": [
+              {
+                "name": "name",
+                "type": "S"
+              },
+              {
+                "name": "patient_id",
+                "type": "S"
+              }
+            ],
+            "billing_mode": "PAY_PER_REQUEST",
+            "deletion_protection_enabled": false,
+            "global_secondary_index": [
+              {
+                "hash_key": "name",
+                "name": "NameIndex",
+                "non_key_attributes": [],
+                "on_demand_throughput": [],
+                "projection_type": "ALL",
+                "range_key": "",
+                "read_capacity": 0,
+                "write_capacity": 0
+              }
+            ],
+            "hash_key": "patient_id",
+            "id": "medvault-dev-patient-records",
+            "import_table": [],
+            "local_secondary_index": [],
+            "name": "medvault-dev-patient-records",
+            "on_demand_throughput": [],
+            "point_in_time_recovery": [
+              {
+                "enabled": false,
+                "recovery_period_in_days": 0
+              }
+            ],
+            "range_key": null,
+            "read_capacity": 0,
+            "replica": [],
+            "restore_date_time": null,
+            "restore_source_name": null,
+            "restore_source_table_arn": null,
+            "restore_to_latest_time": null,
+            "server_side_encryption": [],
+            "stream_arn": "",
+            "stream_enabled": false,
+            "stream_label": "",
+            "stream_view_type": "",
+            "table_class": "STANDARD",
+            "tags": {
+              "Name": "medvault-dev-patient-records",
+              "Purpose": "DynamoDB replacement for patient records localdb"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-patient-records",
+              "Project": "medvault",
+              "Purpose": "DynamoDB replacement for patient records localdb"
+            },
+            "timeouts": null,
+            "ttl": [
+              {
+                "attribute_name": "",
+                "enabled": false
+              }
+            ],
+            "write_capacity": 0
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    },
+    {
+      "module": "module.dynamodb",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "quarantine",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:dynamodb:ap-south-1:917714910805:table/medvault-dev-quarantine",
+            "attribute": [
+              {
+                "name": "id",
+                "type": "S"
+              }
+            ],
+            "billing_mode": "PAY_PER_REQUEST",
+            "deletion_protection_enabled": false,
+            "global_secondary_index": [],
+            "hash_key": "id",
+            "id": "medvault-dev-quarantine",
+            "import_table": [],
+            "local_secondary_index": [],
+            "name": "medvault-dev-quarantine",
+            "on_demand_throughput": [],
+            "point_in_time_recovery": [
+              {
+                "enabled": false,
+                "recovery_period_in_days": 0
+              }
+            ],
+            "range_key": null,
+            "read_capacity": 0,
+            "replica": [],
+            "restore_date_time": null,
+            "restore_source_name": null,
+            "restore_source_table_arn": null,
+            "restore_to_latest_time": null,
+            "server_side_encryption": [],
+            "stream_arn": "",
+            "stream_enabled": false,
+            "stream_label": "",
+            "stream_view_type": "",
+            "table_class": "STANDARD",
+            "tags": {
+              "Name": "medvault-dev-quarantine",
+              "Purpose": "DynamoDB replacement for quarantine localdb"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-quarantine",
+              "Project": "medvault",
+              "Purpose": "DynamoDB replacement for quarantine localdb"
+            },
+            "timeouts": null,
+            "ttl": [
+              {
+                "attribute_name": "",
+                "enabled": false
+              }
+            ],
+            "write_capacity": 0
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    },
+    {
+      "module": "module.dynamodb",
+      "mode": "managed",
+      "type": "aws_dynamodb_table",
+      "name": "telemetry",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:dynamodb:ap-south-1:917714910805:table/medvault-dev-telemetry",
+            "attribute": [
+              {
+                "name": "id",
+                "type": "S"
+              }
+            ],
+            "billing_mode": "PAY_PER_REQUEST",
+            "deletion_protection_enabled": false,
+            "global_secondary_index": [],
+            "hash_key": "id",
+            "id": "medvault-dev-telemetry",
+            "import_table": [],
+            "local_secondary_index": [],
+            "name": "medvault-dev-telemetry",
+            "on_demand_throughput": [],
+            "point_in_time_recovery": [
+              {
+                "enabled": false,
+                "recovery_period_in_days": 0
+              }
+            ],
+            "range_key": null,
+            "read_capacity": 0,
+            "replica": [],
+            "restore_date_time": null,
+            "restore_source_name": null,
+            "restore_source_table_arn": null,
+            "restore_to_latest_time": null,
+            "server_side_encryption": [],
+            "stream_arn": "",
+            "stream_enabled": false,
+            "stream_label": "",
+            "stream_view_type": "",
+            "table_class": "STANDARD",
+            "tags": {
+              "Name": "medvault-dev-telemetry",
+              "Purpose": "DynamoDB replacement for telemetry localdb"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-telemetry",
+              "Project": "medvault",
+              "Purpose": "DynamoDB replacement for telemetry localdb"
+            },
+            "timeouts": null,
+            "ttl": [
+              {
+                "attribute_name": "",
+                "enabled": false
+              }
+            ],
+            "write_capacity": 0
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjYwMDAwMDAwMDAwMCwidXBkYXRlIjozNjAwMDAwMDAwMDAwfSwic2NoZW1hX3ZlcnNpb24iOiIxIn0="
+        }
+      ]
+    },
+    {
+      "module": "module.eventbridge",
+      "mode": "managed",
+      "type": "aws_cloudwatch_event_rule",
+      "name": "fhir_schedule",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "arn": "arn:aws:events:ap-south-1:917714910805:rule/medvault-dev-fhir-schedule",
+            "description": "Trigger FHIR API pull every 6 hours",
+            "event_bus_name": "default",
+            "event_pattern": null,
+            "force_destroy": false,
+            "id": "medvault-dev-fhir-schedule",
+            "is_enabled": true,
+            "name": "medvault-dev-fhir-schedule",
+            "name_prefix": "",
+            "role_arn": "",
+            "schedule_expression": "rate(6 hours)",
+            "state": "ENABLED",
+            "tags": {
+              "Name": "medvault-dev-fhir-schedule",
+              "Purpose": "Automated FHIR data ingestion"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-fhir-schedule",
+              "Project": "medvault",
+              "Purpose": "Automated FHIR data ingestion"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ=="
+        }
+      ]
+    },
+    {
+      "module": "module.eventbridge",
+      "mode": "managed",
+      "type": "aws_cloudwatch_event_target",
+      "name": "fhir_lambda",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "appsync_target": [],
+            "arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion",
+            "batch_target": [],
+            "dead_letter_config": [],
+            "ecs_target": [],
+            "event_bus_name": "default",
+            "force_destroy": false,
+            "http_target": [],
+            "id": "medvault-dev-fhir-schedule-fhir-ingestion",
+            "input": "",
+            "input_path": "",
+            "input_transformer": [],
+            "kinesis_target": [],
+            "redshift_target": [],
+            "retry_policy": [],
+            "role_arn": "",
+            "rule": "medvault-dev-fhir-schedule",
+            "run_command_targets": [],
+            "sagemaker_pipeline_target": [],
+            "sqs_target": [],
+            "target_id": "fhir-ingestion"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjEifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.eventbridge.aws_cloudwatch_event_rule.fhir_schedule",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.fhir_ingestion",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.eventbridge",
+      "mode": "managed",
+      "type": "aws_lambda_permission",
+      "name": "eventbridge_invoke",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "action": "lambda:InvokeFunction",
+            "event_source_token": null,
+            "function_name": "medvault-dev-fhir-ingestion",
+            "function_url_auth_type": null,
+            "id": "AllowEventBridgeInvoke",
+            "principal": "events.amazonaws.com",
+            "principal_org_id": null,
+            "qualifier": "",
+            "source_account": null,
+            "source_arn": "arn:aws:events:ap-south-1:917714910805:rule/medvault-dev-fhir-schedule",
+            "statement_id": "AllowEventBridgeInvoke",
+            "statement_id_prefix": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.eventbridge.aws_cloudwatch_event_rule.fhir_schedule",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.fhir_ingestion",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.glue",
+      "mode": "managed",
+      "type": "aws_glue_catalog_database",
+      "name": "medvault",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:glue:ap-south-1:917714910805:database/medvault_dev_db",
+            "catalog_id": "917714910805",
+            "create_table_default_permission": [
+              {
+                "permissions": [
+                  "ALL"
+                ],
+                "principal": [
+                  {
+                    "data_lake_principal_identifier": "IAM_ALLOWED_PRINCIPALS"
+                  }
+                ]
+              }
+            ],
+            "description": "MedVault healthcare data catalog — Silver and Gold layers",
+            "federated_database": [],
+            "id": "917714910805:medvault_dev_db",
+            "location_uri": "",
+            "name": "medvault_dev_db",
+            "parameters": {},
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            },
+            "target_database": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA=="
+        }
+      ]
+    },
+    {
+      "module": "module.glue",
+      "mode": "managed",
+      "type": "aws_glue_catalog_table",
+      "name": "gold_diagnosis",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:glue:ap-south-1:917714910805:table/medvault_dev_db/monthly_diagnosis_summary",
+            "catalog_id": "917714910805",
+            "database_name": "medvault_dev_db",
+            "description": "",
+            "id": "917714910805:medvault_dev_db:monthly_diagnosis_summary",
+            "name": "monthly_diagnosis_summary",
+            "open_table_format_input": [],
+            "owner": "",
+            "parameters": {
+              "classification": "csv",
+              "skip.header.line.count": "1"
+            },
+            "partition_index": [],
+            "partition_keys": [],
+            "retention": 0,
+            "storage_descriptor": [
+              {
+                "additional_locations": [],
+                "bucket_columns": [],
+                "columns": [
+                  {
+                    "comment": "",
+                    "name": "diagnosis_code",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "total_cases",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "avg_age",
+                    "parameters": {},
+                    "type": "double"
+                  },
+                  {
+                    "comment": "",
+                    "name": "month",
+                    "parameters": {},
+                    "type": "string"
+                  }
+                ],
+                "compressed": false,
+                "input_format": "org.apache.hadoop.mapred.TextInputFormat",
+                "location": "s3://medvault-dev-data-lake-917714910805/analytics/monthly_diagnosis_summary/",
+                "number_of_buckets": 0,
+                "output_format": "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
+                "parameters": {},
+                "schema_reference": [],
+                "ser_de_info": [
+                  {
+                    "name": "",
+                    "parameters": {
+                      "quoteChar": "\"",
+                      "separatorChar": ","
+                    },
+                    "serialization_library": "org.apache.hadoop.hive.serde2.OpenCSVSerde"
+                  }
+                ],
+                "skewed_info": [],
+                "sort_columns": [],
+                "stored_as_sub_directories": false
+              }
+            ],
+            "table_type": "EXTERNAL_TABLE",
+            "target_table": [],
+            "view_expanded_text": "",
+            "view_original_text": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.glue.aws_glue_catalog_database.medvault",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.glue",
+      "mode": "managed",
+      "type": "aws_glue_catalog_table",
+      "name": "gold_quality",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:glue:ap-south-1:917714910805:table/medvault_dev_db/data_quality_scores",
+            "catalog_id": "917714910805",
+            "database_name": "medvault_dev_db",
+            "description": "",
+            "id": "917714910805:medvault_dev_db:data_quality_scores",
+            "name": "data_quality_scores",
+            "open_table_format_input": [],
+            "owner": "",
+            "parameters": {
+              "classification": "csv",
+              "skip.header.line.count": "1"
+            },
+            "partition_index": [],
+            "partition_keys": [],
+            "retention": 0,
+            "storage_descriptor": [
+              {
+                "additional_locations": [],
+                "bucket_columns": [],
+                "columns": [
+                  {
+                    "comment": "",
+                    "name": "date",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "files_processed",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "total_records",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "valid_records",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "auto_fixed",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "quarantined",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "duplicates_found",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "completeness_pct",
+                    "parameters": {},
+                    "type": "double"
+                  },
+                  {
+                    "comment": "",
+                    "name": "validity_pct",
+                    "parameters": {},
+                    "type": "double"
+                  }
+                ],
+                "compressed": false,
+                "input_format": "org.apache.hadoop.mapred.TextInputFormat",
+                "location": "s3://medvault-dev-data-lake-917714910805/analytics/data_quality_scores/",
+                "number_of_buckets": 0,
+                "output_format": "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
+                "parameters": {},
+                "schema_reference": [],
+                "ser_de_info": [
+                  {
+                    "name": "",
+                    "parameters": {
+                      "quoteChar": "\"",
+                      "separatorChar": ","
+                    },
+                    "serialization_library": "org.apache.hadoop.hive.serde2.OpenCSVSerde"
+                  }
+                ],
+                "skewed_info": [],
+                "sort_columns": [],
+                "stored_as_sub_directories": false
+              }
+            ],
+            "table_type": "EXTERNAL_TABLE",
+            "target_table": [],
+            "view_expanded_text": "",
+            "view_original_text": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.glue.aws_glue_catalog_database.medvault",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.glue",
+      "mode": "managed",
+      "type": "aws_glue_catalog_table",
+      "name": "silver_patients",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:glue:ap-south-1:917714910805:table/medvault_dev_db/patient_records",
+            "catalog_id": "917714910805",
+            "database_name": "medvault_dev_db",
+            "description": "",
+            "id": "917714910805:medvault_dev_db:patient_records",
+            "name": "patient_records",
+            "open_table_format_input": [],
+            "owner": "",
+            "parameters": {
+              "classification": "csv",
+              "skip.header.line.count": "1"
+            },
+            "partition_index": [],
+            "partition_keys": [],
+            "retention": 0,
+            "storage_descriptor": [
+              {
+                "additional_locations": [],
+                "bucket_columns": [],
+                "columns": [
+                  {
+                    "comment": "",
+                    "name": "patient_id",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "patient_name",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "name_hash",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "dob",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "diagnosis",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "visit_date",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "ssn_masked",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "mrn_masked",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "ssn",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "mrn",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "age",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_source_file",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_processed_at",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_pipeline_run_id",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_transforms_applied",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_auto_fixes",
+                    "parameters": {},
+                    "type": "string"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_version",
+                    "parameters": {},
+                    "type": "int"
+                  },
+                  {
+                    "comment": "",
+                    "name": "_source",
+                    "parameters": {},
+                    "type": "string"
+                  }
+                ],
+                "compressed": false,
+                "input_format": "org.apache.hadoop.mapred.TextInputFormat",
+                "location": "s3://medvault-dev-data-lake-917714910805/cleaned/",
+                "number_of_buckets": 0,
+                "output_format": "org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat",
+                "parameters": {},
+                "schema_reference": [],
+                "ser_de_info": [
+                  {
+                    "name": "",
+                    "parameters": {
+                      "quoteChar": "\"",
+                      "separatorChar": ","
+                    },
+                    "serialization_library": "org.apache.hadoop.hive.serde2.OpenCSVSerde"
+                  }
+                ],
+                "skewed_info": [],
+                "sort_columns": [],
+                "stored_as_sub_directories": false
+              }
+            ],
+            "table_type": "EXTERNAL_TABLE",
+            "target_table": [],
+            "view_expanded_text": "",
+            "view_original_text": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.glue.aws_glue_catalog_database.medvault",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "admin_role",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:iam::917714910805:role/medvault-dev-admin-role",
+            "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::917714910805:root\"}}],\"Version\":\"2012-10-17\"}",
+            "create_date": "2026-06-02T19:15:25Z",
+            "description": "",
+            "force_detach_policies": false,
+            "id": "medvault-dev-admin-role",
+            "inline_policy": [
+              {
+                "name": "medvault-dev-admin-s3-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:*\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/*\"]}]}"
+              }
+            ],
+            "managed_policy_arns": [],
+            "max_session_duration": 3600,
+            "name": "medvault-dev-admin-role",
+            "name_prefix": "",
+            "path": "/",
+            "permissions_boundary": "",
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            },
+            "unique_id": "AROA5LLASHZK3F7K2RIDD"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "analyst_role",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:iam::917714910805:role/medvault-dev-analyst-role",
+            "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::917714910805:root\"}}],\"Version\":\"2012-10-17\"}",
+            "create_date": "2026-06-02T19:15:25Z",
+            "description": "",
+            "force_detach_policies": false,
+            "id": "medvault-dev-analyst-role",
+            "inline_policy": [
+              {
+                "name": "medvault-dev-analyst-s3-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/cleaned/*\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/analytics/*\"]}]}"
+              }
+            ],
+            "managed_policy_arns": [],
+            "max_session_duration": 3600,
+            "name": "medvault-dev-analyst-role",
+            "name_prefix": "",
+            "path": "/",
+            "permissions_boundary": "",
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            },
+            "unique_id": "AROA5LLASHZKXLCUCC6PR"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "doctor_role",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:iam::917714910805:role/medvault-dev-doctor-role",
+            "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::917714910805:root\"}}],\"Version\":\"2012-10-17\"}",
+            "create_date": "2026-06-02T19:15:25Z",
+            "description": "",
+            "force_detach_policies": false,
+            "id": "medvault-dev-doctor-role",
+            "inline_policy": [
+              {
+                "name": "medvault-dev-doctor-s3-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:PutObject\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805/raw/*\"]},{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/cleaned/*\"]}]}"
+              }
+            ],
+            "managed_policy_arns": [],
+            "max_session_duration": 3600,
+            "name": "medvault-dev-doctor-role",
+            "name_prefix": "",
+            "path": "/",
+            "permissions_boundary": "",
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            },
+            "unique_id": "AROA5LLASHZKUEFLZ5DXM"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role",
+      "name": "lambda_execution",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:iam::917714910805:role/medvault-dev-lambda-execution-role",
+            "assume_role_policy": "{\"Statement\":[{\"Action\":\"sts:AssumeRole\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"}}],\"Version\":\"2012-10-17\"}",
+            "create_date": "2026-06-02T19:15:25Z",
+            "description": "",
+            "force_detach_policies": false,
+            "id": "medvault-dev-lambda-execution-role",
+            "inline_policy": [
+              {
+                "name": "medvault-dev-lambda-cloudwatch-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"logs:CreateLogGroup\",\"logs:CreateLogStream\",\"logs:PutLogEvents\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:logs:ap-south-1:917714910805:*\"}]}"
+              },
+              {
+                "name": "medvault-dev-lambda-dynamodb-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:Query\",\"dynamodb:BatchGetItem\",\"dynamodb:BatchWriteItem\",\"dynamodb:Scan\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:dynamodb:*:*:table/medvault-dev-*\"}]}"
+              },
+              {
+                "name": "medvault-dev-lambda-s3-policy",
+                "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\",\"s3:DeleteObject\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/*\"]}]}"
+              }
+            ],
+            "managed_policy_arns": [],
+            "max_session_duration": 3600,
+            "name": "medvault-dev-lambda-execution-role",
+            "name_prefix": "",
+            "path": "/",
+            "permissions_boundary": "",
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            },
+            "unique_id": "AROA5LLASHZKWKC4X6BFV"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA=="
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "admin_s3_policy",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-admin-role:medvault-dev-admin-s3-policy",
+            "name": "medvault-dev-admin-s3-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:*\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/*\"]}]}",
+            "role": "medvault-dev-admin-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.admin_role",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "analyst_s3_policy",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-analyst-role:medvault-dev-analyst-s3-policy",
+            "name": "medvault-dev-analyst-s3-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/cleaned/*\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/analytics/*\"]}]}",
+            "role": "medvault-dev-analyst-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.analyst_role",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "doctor_s3_policy",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-doctor-role:medvault-dev-doctor-s3-policy",
+            "name": "medvault-dev-doctor-s3-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:PutObject\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805/raw/*\"]},{\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/cleaned/*\"]}]}",
+            "role": "medvault-dev-doctor-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.doctor_role",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "lambda_cloudwatch",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-lambda-execution-role:medvault-dev-lambda-cloudwatch-policy",
+            "name": "medvault-dev-lambda-cloudwatch-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"logs:CreateLogGroup\",\"logs:CreateLogStream\",\"logs:PutLogEvents\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:logs:ap-south-1:917714910805:*\"}]}",
+            "role": "medvault-dev-lambda-execution-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "data.aws_region.current",
+            "module.iam.aws_iam_role.lambda_execution"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "lambda_dynamodb",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-lambda-execution-role:medvault-dev-lambda-dynamodb-policy",
+            "name": "medvault-dev-lambda-dynamodb-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"dynamodb:GetItem\",\"dynamodb:PutItem\",\"dynamodb:UpdateItem\",\"dynamodb:Query\",\"dynamodb:BatchGetItem\",\"dynamodb:BatchWriteItem\",\"dynamodb:Scan\"],\"Effect\":\"Allow\",\"Resource\":\"arn:aws:dynamodb:*:*:table/medvault-dev-*\"}]}",
+            "role": "medvault-dev-lambda-execution-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "module.iam.aws_iam_role.lambda_execution"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.iam",
+      "mode": "managed",
+      "type": "aws_iam_role_policy",
+      "name": "lambda_s3",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "medvault-dev-lambda-execution-role:medvault-dev-lambda-s3-policy",
+            "name": "medvault-dev-lambda-s3-policy",
+            "name_prefix": "",
+            "policy": "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\",\"s3:DeleteObject\"],\"Effect\":\"Allow\",\"Resource\":[\"arn:aws:s3:::medvault-dev-data-lake-917714910805\",\"arn:aws:s3:::medvault-dev-data-lake-917714910805/*\"]}]}",
+            "role": "medvault-dev-lambda-execution-role"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "data",
+      "type": "archive_file",
+      "name": "fhir_zip",
+      "provider": "provider[\"registry.terraform.io/hashicorp/archive\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "exclude_symlink_directories": null,
+            "excludes": null,
+            "id": "dfc0058debfdd3b3f4a825e0b4297ae63e864617",
+            "output_base64sha256": "Zo+cNRMp5WYmQZRp+0aPHwYy/P5/1Vy8VR9TkERj+2U=",
+            "output_base64sha512": "KCSH6PH3isbIaZ0P5R6XPg/l6Eg5kpGGEIAkD8677b9hdwXmMnaHG3nXEK5CKPoelSj7mICtSZ1lfsgBng/u7Q==",
+            "output_file_mode": null,
+            "output_md5": "a4eba70bf98917c6a04b2f006e974033",
+            "output_path": "./builds/fhir.zip",
+            "output_sha": "dfc0058debfdd3b3f4a825e0b4297ae63e864617",
+            "output_sha256": "668f9c351329e56626419469fb468f1f0632fcfe7fd55cbc551f53904463fb65",
+            "output_sha512": "282487e8f1f78ac6c8699d0fe51e973e0fe5e848399291861080240fcebbedbf617705e63276871b79d710ae4228fa1e9528fb9880ad499d657ec8019e0feeed",
+            "output_size": 2367,
+            "source": [],
+            "source_content": null,
+            "source_content_filename": null,
+            "source_dir": null,
+            "source_file": "./../../lambda/handlers/fhir_ingestion.py",
+            "type": "zip"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "data",
+      "type": "archive_file",
+      "name": "pipeline_zip",
+      "provider": "provider[\"registry.terraform.io/hashicorp/archive\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "exclude_symlink_directories": null,
+            "excludes": null,
+            "id": "662553fd4a0e9b0fa54af80bc5321db7ef95faaf",
+            "output_base64sha256": "Afde+fb8Qobqbw33ZxBDxQFs+0YTrKYAXN510VC5p0E=",
+            "output_base64sha512": "3UorPbrCK45IY716bxvGtypAQBOpXOAQ4LDlW73atASSZPW6PML/R4LLa50rlLSoegJ9yO+AwiQAIXFtD9Ys6g==",
+            "output_file_mode": null,
+            "output_md5": "3d6b563047145216d3fcc7b644bcab66",
+            "output_path": "./builds/pipeline.zip",
+            "output_sha": "662553fd4a0e9b0fa54af80bc5321db7ef95faaf",
+            "output_sha256": "01f75ef9f6fc4286ea6f0df7671043c5016cfb4613aca6005cde75d150b9a741",
+            "output_sha512": "dd4a2b3dbac22b8e4863bd7a6f1bc6b72a404013a95ce010e0b0e55bbddab4049264f5ba3cc2ff4782cb6b9d2b94b4a87a027dc8ef80c2240021716d0fd62cea",
+            "output_size": 8348,
+            "source": [],
+            "source_content": null,
+            "source_content_filename": null,
+            "source_dir": "./../../lambda/handlers",
+            "source_file": null,
+            "type": "zip"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "fhir",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:logs:ap-south-1:917714910805:log-group:/aws/lambda/medvault-dev-fhir-ingestion",
+            "id": "/aws/lambda/medvault-dev-fhir-ingestion",
+            "kms_key_id": "",
+            "log_group_class": "STANDARD",
+            "name": "/aws/lambda/medvault-dev-fhir-ingestion",
+            "name_prefix": "",
+            "retention_in_days": 30,
+            "skip_destroy": false,
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.fhir_ingestion",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "managed",
+      "type": "aws_cloudwatch_log_group",
+      "name": "pipeline",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "arn": "arn:aws:logs:ap-south-1:917714910805:log-group:/aws/lambda/medvault-dev-validate-pipeline",
+            "id": "/aws/lambda/medvault-dev-validate-pipeline",
+            "kms_key_id": "",
+            "log_group_class": "STANDARD",
+            "name": "/aws/lambda/medvault-dev-validate-pipeline",
+            "name_prefix": "",
+            "retention_in_days": 30,
+            "skip_destroy": false,
+            "tags": {},
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Project": "medvault"
+            }
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJzY2hlbWFfdmVyc2lvbiI6IjAifQ==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "managed",
+      "type": "aws_lambda_function",
+      "name": "fhir_ingestion",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "architectures": [
+              "x86_64"
+            ],
+            "arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion",
+            "code_sha256": "Zo+cNRMp5WYmQZRp+0aPHwYy/P5/1Vy8VR9TkERj+2U=",
+            "code_signing_config_arn": "",
+            "dead_letter_config": [],
+            "description": "",
+            "environment": [
+              {
+                "variables": {
+                  "BUCKET_NAME": "medvault-dev-data-lake-917714910805",
+                  "ENVIRONMENT": "production",
+                  "FHIR_BASE_URL": "http://hapi.fhir.org/baseR4"
+                }
+              }
+            ],
+            "ephemeral_storage": [
+              {
+                "size": 512
+              }
+            ],
+            "file_system_config": [],
+            "filename": "./builds/fhir.zip",
+            "function_name": "medvault-dev-fhir-ingestion",
+            "handler": "fhir_ingestion.handler",
+            "id": "medvault-dev-fhir-ingestion",
+            "image_config": [],
+            "image_uri": "",
+            "invoke_arn": "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion/invocations",
+            "kms_key_arn": "",
+            "last_modified": "2026-06-02T20:21:58.000+0000",
+            "layers": [],
+            "logging_config": [
+              {
+                "application_log_level": "",
+                "log_format": "Text",
+                "log_group": "/aws/lambda/medvault-dev-fhir-ingestion",
+                "system_log_level": ""
+              }
+            ],
+            "memory_size": 256,
+            "package_type": "Zip",
+            "publish": false,
+            "qualified_arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion:$LATEST",
+            "qualified_invoke_arn": "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-fhir-ingestion:$LATEST/invocations",
+            "replace_security_groups_on_destroy": null,
+            "replacement_security_group_ids": null,
+            "reserved_concurrent_executions": -1,
+            "role": "arn:aws:iam::917714910805:role/medvault-dev-lambda-execution-role",
+            "runtime": "python3.12",
+            "s3_bucket": null,
+            "s3_key": null,
+            "s3_object_version": null,
+            "signing_job_arn": "",
+            "signing_profile_version_arn": "",
+            "skip_destroy": false,
+            "snap_start": [],
+            "source_code_hash": "Zo+cNRMp5WYmQZRp+0aPHwYy/P5/1Vy8VR9TkERj+2U=",
+            "source_code_size": 2367,
+            "tags": {
+              "Name": "medvault-dev-fhir-ingestion",
+              "Purpose": "Scheduled FHIR API data pull"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-fhir-ingestion",
+              "Project": "medvault",
+              "Purpose": "Scheduled FHIR API data pull"
+            },
+            "timeout": 120,
+            "timeouts": null,
+            "tracing_config": [
+              {
+                "mode": "PassThrough"
+              }
+            ],
+            "version": "$LATEST",
+            "vpc_config": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6NjAwMDAwMDAwMDAwLCJ1cGRhdGUiOjYwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.data.archive_file.fhir_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.lambda",
+      "mode": "managed",
+      "type": "aws_lambda_function",
+      "name": "pipeline",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "architectures": [
+              "x86_64"
+            ],
+            "arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline",
+            "code_sha256": "Afde+fb8Qobqbw33ZxBDxQFs+0YTrKYAXN510VC5p0E=",
+            "code_signing_config_arn": "",
+            "dead_letter_config": [],
+            "description": "",
+            "environment": [
+              {
+                "variables": {
+                  "BUCKET_NAME": "medvault-dev-data-lake-917714910805",
+                  "DYNAMODB_TABLE": "medvault-dev-patient-lookup",
+                  "ENVIRONMENT": "production",
+                  "HASH_SALT": "m3dVau1t-S4lt-x9K2pL7qR8wT"
+                }
+              }
+            ],
+            "ephemeral_storage": [
+              {
+                "size": 512
+              }
+            ],
+            "file_system_config": [],
+            "filename": "./builds/pipeline.zip",
+            "function_name": "medvault-dev-validate-pipeline",
+            "handler": "validate_pipeline.handler",
+            "id": "medvault-dev-validate-pipeline",
+            "image_config": [],
+            "image_uri": "",
+            "invoke_arn": "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline/invocations",
+            "kms_key_arn": "",
+            "last_modified": "2026-06-02T21:10:24.000+0000",
+            "layers": [],
+            "logging_config": [
+              {
+                "application_log_level": "",
+                "log_format": "Text",
+                "log_group": "/aws/lambda/medvault-dev-validate-pipeline",
+                "system_log_level": ""
+              }
+            ],
+            "memory_size": 512,
+            "package_type": "Zip",
+            "publish": false,
+            "qualified_arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline:$LATEST",
+            "qualified_invoke_arn": "arn:aws:apigateway:ap-south-1:lambda:path/2015-03-31/functions/arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline:$LATEST/invocations",
+            "replace_security_groups_on_destroy": null,
+            "replacement_security_group_ids": null,
+            "reserved_concurrent_executions": -1,
+            "role": "arn:aws:iam::917714910805:role/medvault-dev-lambda-execution-role",
+            "runtime": "python3.12",
+            "s3_bucket": null,
+            "s3_key": null,
+            "s3_object_version": null,
+            "signing_job_arn": "",
+            "signing_profile_version_arn": "",
+            "skip_destroy": false,
+            "snap_start": [],
+            "source_code_hash": "Afde+fb8Qobqbw33ZxBDxQFs+0YTrKYAXN510VC5p0E=",
+            "source_code_size": 8348,
+            "tags": {
+              "Name": "medvault-dev-validate-pipeline",
+              "Purpose": "CSV-validation-auto-fix-anonymization-dedup"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-validate-pipeline",
+              "Project": "medvault",
+              "Purpose": "CSV-validation-auto-fix-anonymization-dedup"
+            },
+            "timeout": 300,
+            "timeouts": null,
+            "tracing_config": [
+              {
+                "mode": "PassThrough"
+              }
+            ],
+            "version": "$LATEST",
+            "vpc_config": []
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "environment"
+              },
+              {
+                "type": "index",
+                "value": {
+                  "value": 0,
+                  "type": "number"
+                }
+              },
+              {
+                "type": "get_attr",
+                "value": "variables"
+              },
+              {
+                "type": "index",
+                "value": {
+                  "value": "HASH_SALT",
+                  "type": "string"
+                }
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjo2MDAwMDAwMDAwMDAsImRlbGV0ZSI6NjAwMDAwMDAwMDAwLCJ1cGRhdGUiOjYwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "athena_results",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "acceleration_status": "",
+            "acl": null,
+            "arn": "arn:aws:s3:::medvault-dev-athena-results-917714910805",
+            "bucket": "medvault-dev-athena-results-917714910805",
+            "bucket_domain_name": "medvault-dev-athena-results-917714910805.s3.amazonaws.com",
+            "bucket_prefix": "",
+            "bucket_regional_domain_name": "medvault-dev-athena-results-917714910805.s3.ap-south-1.amazonaws.com",
+            "cors_rule": [],
+            "force_destroy": false,
+            "grant": [
+              {
+                "id": "9923543e1249628a1cbef9c4e0b283b68481b56bb4adda28f8c5026305130a3c",
+                "permissions": [
+                  "FULL_CONTROL"
+                ],
+                "type": "CanonicalUser",
+                "uri": ""
+              }
+            ],
+            "hosted_zone_id": "Z11RGJOFQNVJUP",
+            "id": "medvault-dev-athena-results-917714910805",
+            "lifecycle_rule": [
+              {
+                "abort_incomplete_multipart_upload_days": 0,
+                "enabled": true,
+                "expiration": [
+                  {
+                    "date": "",
+                    "days": 7,
+                    "expired_object_delete_marker": false
+                  }
+                ],
+                "id": "expire-results",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "",
+                "tags": {},
+                "transition": []
+              }
+            ],
+            "logging": [],
+            "object_lock_configuration": [],
+            "object_lock_enabled": false,
+            "policy": "",
+            "region": "ap-south-1",
+            "replication_configuration": [],
+            "request_payer": "BucketOwner",
+            "server_side_encryption_configuration": [
+              {
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "kms_master_key_id": "",
+                        "sse_algorithm": "AES256"
+                      }
+                    ],
+                    "bucket_key_enabled": false
+                  }
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "medvault-dev-athena-results",
+              "Purpose": "Athena query results storage"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-athena-results",
+              "Project": "medvault",
+              "Purpose": "Athena query results storage"
+            },
+            "timeouts": null,
+            "versioning": [
+              {
+                "enabled": false,
+                "mfa_delete": false
+              }
+            ],
+            "website": [],
+            "website_domain": null,
+            "website_endpoint": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket",
+      "name": "data_lake",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "acceleration_status": "",
+            "acl": null,
+            "arn": "arn:aws:s3:::medvault-dev-data-lake-917714910805",
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "bucket_domain_name": "medvault-dev-data-lake-917714910805.s3.amazonaws.com",
+            "bucket_prefix": "",
+            "bucket_regional_domain_name": "medvault-dev-data-lake-917714910805.s3.ap-south-1.amazonaws.com",
+            "cors_rule": [],
+            "force_destroy": false,
+            "grant": [
+              {
+                "id": "9923543e1249628a1cbef9c4e0b283b68481b56bb4adda28f8c5026305130a3c",
+                "permissions": [
+                  "FULL_CONTROL"
+                ],
+                "type": "CanonicalUser",
+                "uri": ""
+              }
+            ],
+            "hosted_zone_id": "Z11RGJOFQNVJUP",
+            "id": "medvault-dev-data-lake-917714910805",
+            "lifecycle_rule": [
+              {
+                "abort_incomplete_multipart_upload_days": 0,
+                "enabled": true,
+                "expiration": [],
+                "id": "raw-to-ia",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "raw/",
+                "tags": {},
+                "transition": [
+                  {
+                    "date": "",
+                    "days": 30,
+                    "storage_class": "STANDARD_IA"
+                  }
+                ]
+              },
+              {
+                "abort_incomplete_multipart_upload_days": 0,
+                "enabled": true,
+                "expiration": [],
+                "id": "quarantine-to-ia",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "quarantine/",
+                "tags": {},
+                "transition": [
+                  {
+                    "date": "",
+                    "days": 60,
+                    "storage_class": "STANDARD_IA"
+                  }
+                ]
+              }
+            ],
+            "logging": [],
+            "object_lock_configuration": [],
+            "object_lock_enabled": false,
+            "policy": "",
+            "region": "ap-south-1",
+            "replication_configuration": [],
+            "request_payer": "BucketOwner",
+            "server_side_encryption_configuration": [
+              {
+                "rule": [
+                  {
+                    "apply_server_side_encryption_by_default": [
+                      {
+                        "kms_master_key_id": "",
+                        "sse_algorithm": "AES256"
+                      }
+                    ],
+                    "bucket_key_enabled": true
+                  }
+                ]
+              }
+            ],
+            "tags": {
+              "Name": "medvault-dev-data-lake",
+              "Purpose": "Healthcare data lake with Bronze/Silver/Gold layers"
+            },
+            "tags_all": {
+              "Environment": "dev",
+              "ManagedBy": "terraform",
+              "Name": "medvault-dev-data-lake",
+              "Project": "medvault",
+              "Purpose": "Healthcare data lake with Bronze/Silver/Gold layers"
+            },
+            "timeouts": null,
+            "versioning": [
+              {
+                "enabled": true,
+                "mfa_delete": false
+              }
+            ],
+            "website": [],
+            "website_domain": null,
+            "website_endpoint": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxMjAwMDAwMDAwMDAwLCJkZWxldGUiOjM2MDAwMDAwMDAwMDAsInJlYWQiOjEyMDAwMDAwMDAwMDAsInVwZGF0ZSI6MTIwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "data.aws_caller_identity.current"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "name": "athena_results",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "bucket": "medvault-dev-athena-results-917714910805",
+            "expected_bucket_owner": "",
+            "id": "medvault-dev-athena-results-917714910805",
+            "rule": [
+              {
+                "abort_incomplete_multipart_upload": [],
+                "expiration": [
+                  {
+                    "date": null,
+                    "days": 7,
+                    "expired_object_delete_marker": false
+                  }
+                ],
+                "filter": [
+                  {
+                    "and": [],
+                    "object_size_greater_than": null,
+                    "object_size_less_than": null,
+                    "prefix": "",
+                    "tag": []
+                  }
+                ],
+                "id": "expire-results",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "",
+                "status": "Enabled",
+                "transition": []
+              }
+            ],
+            "timeouts": null,
+            "transition_default_minimum_object_size": "all_storage_classes_128K"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.athena_results"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_lifecycle_configuration",
+      "name": "data_lake",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 1,
+          "attributes": {
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "expected_bucket_owner": "",
+            "id": "medvault-dev-data-lake-917714910805",
+            "rule": [
+              {
+                "abort_incomplete_multipart_upload": [],
+                "expiration": [],
+                "filter": [
+                  {
+                    "and": [],
+                    "object_size_greater_than": null,
+                    "object_size_less_than": null,
+                    "prefix": "raw/",
+                    "tag": []
+                  }
+                ],
+                "id": "raw-to-ia",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "",
+                "status": "Enabled",
+                "transition": [
+                  {
+                    "date": null,
+                    "days": 30,
+                    "storage_class": "STANDARD_IA"
+                  }
+                ]
+              },
+              {
+                "abort_incomplete_multipart_upload": [],
+                "expiration": [],
+                "filter": [
+                  {
+                    "and": [],
+                    "object_size_greater_than": null,
+                    "object_size_less_than": null,
+                    "prefix": "quarantine/",
+                    "tag": []
+                  }
+                ],
+                "id": "quarantine-to-ia",
+                "noncurrent_version_expiration": [],
+                "noncurrent_version_transition": [],
+                "prefix": "",
+                "status": "Enabled",
+                "transition": [
+                  {
+                    "date": null,
+                    "days": 60,
+                    "storage_class": "STANDARD_IA"
+                  }
+                ]
+              }
+            ],
+            "timeouts": null,
+            "transition_default_minimum_object_size": "all_storage_classes_128K"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "athena_results",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "bucket": "medvault-dev-athena-results-917714910805",
+            "id": "medvault-dev-athena-results-917714910805",
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.athena_results"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_public_access_block",
+      "name": "data_lake",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "block_public_acls": true,
+            "block_public_policy": true,
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "id": "medvault-dev-data-lake-917714910805",
+            "ignore_public_acls": true,
+            "restrict_public_buckets": true
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_server_side_encryption_configuration",
+      "name": "data_lake",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "expected_bucket_owner": "",
+            "id": "medvault-dev-data-lake-917714910805",
+            "rule": [
+              {
+                "apply_server_side_encryption_by_default": [
+                  {
+                    "kms_master_key_id": "",
+                    "sse_algorithm": "AES256"
+                  }
+                ],
+                "bucket_key_enabled": true
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3",
+      "mode": "managed",
+      "type": "aws_s3_bucket_versioning",
+      "name": "data_lake",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "expected_bucket_owner": "",
+            "id": "medvault-dev-data-lake-917714910805",
+            "mfa": null,
+            "versioning_configuration": [
+              {
+                "mfa_delete": "",
+                "status": "Enabled"
+              }
+            ]
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3_events",
+      "mode": "managed",
+      "type": "aws_lambda_permission",
+      "name": "s3_invoke",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "action": "lambda:InvokeFunction",
+            "event_source_token": null,
+            "function_name": "medvault-dev-validate-pipeline",
+            "function_url_auth_type": null,
+            "id": "AllowS3Invoke",
+            "principal": "s3.amazonaws.com",
+            "principal_org_id": null,
+            "qualifier": "",
+            "source_account": null,
+            "source_arn": "arn:aws:s3:::medvault-dev-data-lake-917714910805",
+            "statement_id": "AllowS3Invoke",
+            "statement_id_prefix": ""
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake"
+          ]
+        }
+      ]
+    },
+    {
+      "module": "module.s3_events",
+      "mode": "managed",
+      "type": "aws_s3_bucket_notification",
+      "name": "upload_trigger",
+      "provider": "provider[\"registry.terraform.io/hashicorp/aws\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "bucket": "medvault-dev-data-lake-917714910805",
+            "eventbridge": false,
+            "id": "medvault-dev-data-lake-917714910805",
+            "lambda_function": [
+              {
+                "events": [
+                  "s3:ObjectCreated:*"
+                ],
+                "filter_prefix": "raw/",
+                "filter_suffix": "",
+                "id": "tf-s3-lambda-20260602191546083600000001",
+                "lambda_function_arn": "arn:aws:lambda:ap-south-1:917714910805:function:medvault-dev-validate-pipeline"
+              }
+            ],
+            "queue": [],
+            "topic": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "bnVsbA==",
+          "dependencies": [
+            "data.aws_caller_identity.current",
+            "module.dynamodb.aws_dynamodb_table.patient_lookup",
+            "module.iam.aws_iam_role.lambda_execution",
+            "module.lambda.aws_lambda_function.pipeline",
+            "module.lambda.data.archive_file.pipeline_zip",
+            "module.s3.aws_s3_bucket.data_lake",
+            "module.s3_events.aws_lambda_permission.s3_invoke"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

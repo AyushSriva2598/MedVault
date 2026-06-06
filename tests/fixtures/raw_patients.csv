@@ -1,0 +1,6 @@
+patient_id,name,dob,diagnosis,visit_date,ssn,mrn
+P-301, John Doe ,14-05-1990,e11.9,2026-05-10,123-45-6789,MRN9876
+P-302, Jane Smith,1985/11/22,I10, 2026-05-12 ,987654321,MRN4321
+P-303,Robert Miller,04.12.1978,J45.909,2026-05-14,,
+,Incomplete Patient,,E11.9,2026-05-15,111-22-3333,
+P-301,John Doe,1990-05-14,e11.9,2026-05-10,123-45-6789,MRN9876

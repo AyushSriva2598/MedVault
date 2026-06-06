@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedVault | SQL Analytics Console</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet"/>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "on-surface-variant": "#45464d",
+                    "secondary-container": "#6cf8bb",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "surface-container-high": "#e6e8ea",
+                    "primary": "#000000",
+                    "inverse-on-surface": "#eff1f3",
+                    "outline-variant": "#c6c6cd",
+                    "tertiary-container": "#001a42",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "quarantine-amber": "#F59E0B",
+                    "primary-container": "#131b2e",
+                    "outline": "#76777d",
+                    "surgical-blue": "#2563EB",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#6ffbbe",
+                    "surface-bright": "#f7f9fb",
+                    "error-crimson": "#E11D48",
+                    "on-surface": "#191c1e",
+                    "error-container": "#ffdad6",
+                    "inverse-surface": "#2d3133",
+                    "error": "#ba1a1a",
+                    "on-background": "#191c1e",
+                    "on-primary-container": "#7c839b",
+                    "secondary": "#006c49",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed-dim": "#4edea3",
+                    "surface-container-low": "#f2f4f6",
+                    "surface": "#f7f9fb",
+                    "professional-slate": "#475569",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-fixed-variant": "#005236",
+                    "surface-container-highest": "#e0e3e5",
+                    "surface-container": "#eceef0",
+                    "primary-fixed-dim": "#bec6e0",
+                    "border-subtle": "#E2E8F0",
+                    "surface-tint": "#565e74",
+                    "on-error": "#ffffff",
+                    "on-secondary-fixed": "#002113",
+                    "surface-dim": "#d8dadc",
+                    "on-secondary-container": "#00714d",
+                    "surface-variant": "#e0e3e5",
+                    "on-primary-fixed": "#131b2e",
+                    "on-tertiary-fixed": "#001a42",
+                    "medical-white": "#FFFFFF",
+                    "on-tertiary-container": "#3980f4",
+                    "on-error-container": "#93000a",
+                    "background": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#000000",
+                    "tertiary-fixed": "#d8e2ff",
+                    "inverse-primary": "#bec6e0",
+                    "primary-fixed": "#dae2fd"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "stack-sm": "8px",
+                    "gutter": "24px",
+                    "sidebar-width": "260px",
+                    "margin-desktop": "32px",
+                    "container-max": "1440px",
+                    "stack-md": "16px",
+                    "margin-mobile": "16px",
+                    "stack-lg": "32px"
+            },
+            "fontFamily": {
+                    "data-mono": ["JetBrains Mono"],
+                    "body-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-caps": ["Inter"]
+            },
+            "fontSize": {
+                    "data-mono": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .sql-dark-editor {
+            background-color: #0F172A;
+            color: #E2E8F0;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md text-body-md overflow-hidden">
+<!-- Top Navigation Bar -->
+<header class="bg-medical-white text-surgical-blue border-b border-border-subtle flex justify-between items-center w-full px-margin-desktop h-16 sticky top-0 z-50">
+<div class="flex items-center gap-stack-lg">
+<span class="font-headline-md text-headline-md font-bold text-primary">MedVault</span>
+<nav class="hidden md:flex gap-gutter">
+<a class="text-professional-slate hover:text-surgical-blue transition-colors duration-200 font-label-caps text-label-caps" href="#">Dashboard</a>
+<a class="text-professional-slate hover:text-surgical-blue transition-colors duration-200 font-label-caps text-label-caps" href="#">Ingestion</a>
+<a class="text-professional-slate hover:text-surgical-blue transition-colors duration-200 font-label-caps text-label-caps" href="#">Records</a>
+<a class="text-surgical-blue font-bold border-b-2 border-surgical-blue pb-1 font-label-caps text-label-caps" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="p-2 text-professional-slate hover:text-surgical-blue transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-professional-slate hover:text-surgical-blue transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<img alt="Clinician profile avatar" class="w-8 h-8 rounded-full border border-border-subtle" data-alt="A professional close-up portrait of a male doctor wearing a white clinical coat and a stethoscope, presented as a high-quality digital avatar. The lighting is soft and professional, emphasizing a clinical environment with clean, light-mode aesthetics and neutral colors. The style is modern and polished, conveying trust and medical expertise in a sophisticated digital health platform." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAU9l7k9X4a3unjFynShV2l8Qfu1Ezp6imXHO8eOWFDDG6DsCR6bG-Ab_WFx0AZT6hXewJHdcLdnLain_9F5yYKBbL2Y4b6I4C07ovh-WMKdkrDkjpy0xuSLTajpo8M12nPAEeXvnexVJDe3daHSiVQ5rvwdUd6tD1Ef3DKc9cc3nkk2pLA-tJfLsdl1oE6vST1NnvQ1wZGTq9UdIKw8sAis9J1WTVJFau6KE3Pspsj1Qg16-bjEwGg2Wj8o-RgTclAaZ5JRMs_nl0"/>
+</div>
+</header>
+<div class="flex h-[calc(100vh-64px)] overflow-hidden">
+<!-- Side Navigation Bar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] flex flex-col p-stack-md gap-stack-sm z-40 bg-medical-white border-r border-border-subtle w-sidebar-width hidden md:flex">
+<div class="flex flex-col gap-1 mb-stack-md">
+<span class="font-headline-sm text-headline-sm font-bold text-surgical-blue">MedVault Pro</span>
+<span class="font-label-caps text-label-caps text-professional-slate opacity-70">Clinical Intelligence</span>
+</div>
+<button class="bg-surgical-blue text-white px-4 py-2 rounded-lg font-semibold flex items-center justify-center gap-2 mb-stack-md hover:bg-opacity-90 transition-all active:scale-95">
+<span class="material-symbols-outlined" data-icon="add">add</span>
+                New Upload
+            </button>
+<div class="flex flex-col gap-1 flex-grow">
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-caps text-label-caps">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span class="font-label-caps text-label-caps">Ingestion</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="database">database</span>
+<span class="font-label-caps text-label-caps">Records</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 bg-surface-container-low text-surgical-blue font-semibold rounded-lg transition-all translate-x-1" href="#">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="font-label-caps text-label-caps">SQL Console</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+<span class="font-label-caps text-label-caps">Security</span>
+</a>
+</div>
+<div class="border-t border-border-subtle pt-stack-md mt-auto flex flex-col gap-1">
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-label-caps text-label-caps">Help Center</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 text-professional-slate hover:bg-surface-bright rounded-lg" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-label-caps text-label-caps">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 ml-0 md:ml-sidebar-width h-full flex flex-col bg-background">
+<!-- SQL Editor Header / Breadcrumbs -->
+<div class="px-margin-desktop py-stack-md flex justify-between items-center bg-medical-white border-b border-border-subtle">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-professional-slate" data-icon="storage">storage</span>
+<div class="flex items-center font-label-caps text-label-caps">
+<span class="text-professional-slate">Athena</span>
+<span class="mx-2 text-outline-variant">/</span>
+<span class="text-surgical-blue font-bold">prod_clinical_v2</span>
+</div>
+</div>
+<div class="flex items-center gap-gutter">
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-1 text-on-surface-variant font-label-caps text-label-caps">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                            Live Engine
+                        </span>
+<span class="text-outline-variant">|</span>
+<span class="text-on-surface-variant font-label-caps text-label-caps">Last Run: 2m ago</span>
+</div>
+<button class="flex items-center gap-2 bg-surgical-blue text-white px-4 py-2 rounded-lg font-semibold hover:bg-opacity-90 active:scale-95 transition-all">
+<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span>
+                        Run Query
+                    </button>
+</div>
+</div>
+<!-- Resizable Split Layout -->
+<div class="flex-1 flex flex-col min-h-0">
+<!-- Top Section: Editor -->
+<div class="h-1/2 flex flex-col border-b border-border-subtle">
+<div class="bg-[#1E293B] px-4 py-2 border-b border-[#334155] flex justify-between items-center">
+<div class="flex gap-4">
+<span class="text-white font-label-caps text-label-caps flex items-center gap-2">
+<span class="material-symbols-outlined text-[16px]" data-icon="code">code</span>
+                                patient_demographics_query.sql
+                            </span>
+</div>
+<div class="flex gap-2">
+<button class="text-outline-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="content_copy">content_copy</span>
+</button>
+<button class="text-outline-variant hover:text-white transition-colors">
+<span class="material-symbols-outlined text-[18px]" data-icon="history">history</span>
+</button>
+</div>
+</div>
+<div class="flex-1 sql-dark-editor p-stack-md font-data-mono text-data-mono overflow-auto relative">
+<!-- Simulated SQL Text -->
+<div class="flex gap-4">
+<div class="text-[#475569] text-right select-none opacity-50">
+                                1<br/>2<br/>3<br/>4<br/>5<br/>6<br/>7<br/>8<br/>9<br/>10
+                            </div>
+<div class="flex-1">
+<span class="text-[#93C5FD]">SELECT</span><br/>
+                                  p.patient_id,<br/>
+                                  p.given_name,<br/>
+                                  p.family_name,<br/>
+                                  count(o.observation_id) <span class="text-[#93C5FD]">AS</span> total_observations,<br/>
+                                  max(o.recorded_date) <span class="text-[#93C5FD]">AS</span> last_visit<br/>
+<span class="text-[#93C5FD]">FROM</span> clinical_data.patients p<br/>
+<span class="text-[#93C5FD]">JOIN</span> clinical_data.observations o <span class="text-[#93C5FD]">ON</span> p.patient_id = o.patient_id<br/>
+<span class="text-[#93C5FD]">WHERE</span> p.active_status = <span class="text-[#6EE7B7]">'ACTIVE'</span><br/>
+<span class="text-[#93C5FD]">GROUP BY</span> 1, 2, 3<br/>
+<span class="text-[#93C5FD]">ORDER BY</span> last_visit <span class="text-[#93C5FD]">DESC</span><br/>
+<span class="text-[#93C5FD]">LIMIT</span> 100;
+                                <span class="animate-pulse border-r-2 border-surgical-blue"> </span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Results Grid -->
+<div class="h-1/2 flex flex-col min-h-0 bg-medical-white">
+<div class="px-margin-desktop py-stack-md flex justify-between items-center border-b border-border-subtle sticky top-0 bg-medical-white z-10">
+<div class="flex items-center gap-4">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Query Results</h2>
+<span class="px-2 py-0.5 bg-surface-container-low text-professional-slate rounded font-label-caps text-label-caps">100 Rows returned</span>
+<span class="text-outline-variant text-body-sm">Execution time: 0.84s</span>
+</div>
+<div class="flex items-center gap-stack-md">
+<div class="relative">
+<span class="absolute left-3 top-1/2 -translate-y-1/2 material-symbols-outlined text-outline" data-icon="search">search</span>
+<input class="pl-10 pr-4 py-1.5 border border-border-subtle rounded-lg text-body-md focus:ring-2 focus:ring-surgical-blue focus:border-surgical-blue w-64" placeholder="Filter results..." type="text"/>
+</div>
+<button class="flex items-center gap-2 border border-border-subtle px-4 py-1.5 rounded-lg text-professional-slate hover:bg-surface-bright transition-all font-semibold">
+<span class="material-symbols-outlined" data-icon="download">download</span>
+                                Export CSV
+                            </button>
+</div>
+</div>
+<!-- Table Scroll Area -->
+<div class="flex-1 overflow-auto px-margin-desktop">
+<table class="w-full text-left border-collapse">
+<thead class="sticky top-0 bg-neutral-color-hex z-10">
+<tr>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Patient ID</th>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Given Name</th>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Family Name</th>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Total Obs.</th>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Last Visit</th>
+<th class="py-3 px-4 bg-surface-container-low text-label-caps font-label-caps text-professional-slate border-b border-border-subtle">Status</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle">
+<tr class="hover:bg-blue-50/30 transition-colors group">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-88219</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Jonathan</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Sterling</td>
+<td class="py-3 px-4 font-body-md text-on-surface">142</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-24 14:22</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-label-caps text-label-caps border border-secondary-container/30">Validated</span>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-11023</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Elena</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Rodriguez</td>
+<td class="py-3 px-4 font-body-md text-on-surface">89</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-24 09:15</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-label-caps text-label-caps border border-secondary-container/30">Validated</span>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-54432</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Marcus</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Chen</td>
+<td class="py-3 px-4 font-body-md text-on-surface">214</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-23 16:45</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-quarantine-amber/10 text-quarantine-amber font-label-caps text-label-caps border border-quarantine-amber/20">Pending Review</span>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-22910</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Sarah</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Miller</td>
+<td class="py-3 px-4 font-body-md text-on-surface">56</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-23 11:20</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-label-caps text-label-caps border border-secondary-container/30">Validated</span>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-99031</td>
+<td class="py-3 px-4 font-body-md text-on-surface">David</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Thompson</td>
+<td class="py-3 px-4 font-body-md text-on-surface">312</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-22 13:02</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-error-container text-error font-label-caps text-label-caps border border-error/20">Critical Error</span>
+</td>
+</tr>
+<tr class="hover:bg-blue-50/30 transition-colors">
+<td class="py-3 px-4 font-data-mono text-data-mono text-surgical-blue">#PAT-11882</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Isabella</td>
+<td class="py-3 px-4 font-body-md text-on-surface">Garcia</td>
+<td class="py-3 px-4 font-body-md text-on-surface">19</td>
+<td class="py-3 px-4 font-body-md text-on-surface">2023-10-21 15:50</td>
+<td class="py-3 px-4">
+<span class="px-2 py-0.5 rounded bg-secondary-container/20 text-on-secondary-container font-label-caps text-label-caps border border-secondary-container/30">Validated</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Bottom Navigation Shell (Hidden on desktop) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 bg-medical-white border-t border-border-subtle flex justify-around items-center h-16 z-50">
+<button class="flex flex-col items-center justify-center text-professional-slate">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="text-[10px] font-label-caps">Home</span>
+</button>
+<button class="flex flex-col items-center justify-center text-surgical-blue">
+<span class="material-symbols-outlined" data-icon="terminal">terminal</span>
+<span class="text-[10px] font-label-caps">SQL</span>
+</button>
+<button class="flex flex-col items-center justify-center text-professional-slate">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span>
+<span class="text-[10px] font-label-caps">Upload</span>
+</button>
+<button class="flex flex-col items-center justify-center text-professional-slate">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+<span class="text-[10px] font-label-caps">Profile</span>
+</button>
+</nav>
+<script>
+        // Simple micro-interaction for the Run Query button
+        const runBtn = document.querySelector('button:has([data-icon="play_arrow"])');
+        runBtn.addEventListener('click', () => {
+            runBtn.innerHTML = '<span class="material-symbols-outlined animate-spin" data-icon="sync">sync</span> Running...';
+            setTimeout(() => {
+                runBtn.innerHTML = '<span class="material-symbols-outlined" data-icon="play_arrow">play_arrow</span> Run Query';
+                // Trigger a toast notification (visual only)
+                const toast = document.createElement('div');
+                toast.className = 'fixed bottom-24 right-8 bg-primary text-white px-6 py-3 rounded-lg shadow-xl z-[60] animate-bounce';
+                toast.innerText = 'Query executed successfully.';
+                document.body.appendChild(toast);
+                setTimeout(() => toast.remove(), 3000);
+            }, 1500);
+        });
+
+        // Search highlight effect
+        const searchInput = document.querySelector('input[placeholder="Filter results..."]');
+        searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('tbody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(val) ? '' : 'none';
+            });
+        });
+    </script>
+</body></html>

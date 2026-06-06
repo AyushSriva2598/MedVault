@@ -1,0 +1,20 @@
+<PatientsList>
+  <Patient>
+    <patient_id>P-501</patient_id>
+    <name>Richard Roe</name>
+    <dob>05.11.1991</dob>
+    <diagnosis>F41.1</diagnosis>
+    <visit_date>2026-05-22</visit_date>
+    <ssn>222-33-4444</ssn>
+    <mrn>MRN0003</mrn>
+  </Patient>
+  <Patient>
+    <patient_id>P-502</patient_id>
+    <name>Jessica Davis</name>
+    <dob>1968-01-30</dob>
+    <diagnosis>D64.9</diagnosis>
+    <visit_date>2026-05-24</visit_date>
+    <ssn>444-55-6666</ssn>
+    <mrn>MRN0004</mrn>
+  </Patient>
+</PatientsList>

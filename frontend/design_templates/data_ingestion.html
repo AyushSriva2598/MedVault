@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>MedVault Ingestion Portal</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<!-- Google Fonts: Inter & JetBrains Mono -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;family=JetBrains+Mono:wght@400&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "tertiary-fixed-dim": "#adc6ff",
+                    "on-surface-variant": "#45464d",
+                    "secondary-container": "#6cf8bb",
+                    "on-tertiary-fixed-variant": "#004395",
+                    "surface-container-high": "#e6e8ea",
+                    "primary": "#000000",
+                    "inverse-on-surface": "#eff1f3",
+                    "outline-variant": "#c6c6cd",
+                    "tertiary-container": "#001a42",
+                    "on-primary-fixed-variant": "#3f465c",
+                    "quarantine-amber": "#F59E0B",
+                    "primary-container": "#131b2e",
+                    "outline": "#76777d",
+                    "surgical-blue": "#2563EB",
+                    "on-tertiary": "#ffffff",
+                    "secondary-fixed": "#6ffbbe",
+                    "surface-bright": "#f7f9fb",
+                    "error-crimson": "#E11D48",
+                    "on-surface": "#191c1e",
+                    "error-container": "#ffdad6",
+                    "inverse-surface": "#2d3133",
+                    "error": "#ba1a1a",
+                    "on-background": "#191c1e",
+                    "on-primary-container": "#7c839b",
+                    "secondary": "#006c49",
+                    "surface-container-lowest": "#ffffff",
+                    "secondary-fixed-dim": "#4edea3",
+                    "surface-container-low": "#f2f4f6",
+                    "surface": "#f7f9fb",
+                    "professional-slate": "#475569",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-fixed-variant": "#005236",
+                    "surface-container-highest": "#e0e3e5",
+                    "surface-container": "#eceef0",
+                    "primary-fixed-dim": "#bec6e0",
+                    "border-subtle": "#E2E8F0",
+                    "surface-tint": "#565e74",
+                    "on-error": "#ffffff",
+                    "on-secondary-fixed": "#002113",
+                    "surface-dim": "#d8dadc",
+                    "on-secondary-container": "#00714d",
+                    "surface-variant": "#e0e3e5",
+                    "on-primary-fixed": "#131b2e",
+                    "on-tertiary-fixed": "#001a42",
+                    "medical-white": "#FFFFFF",
+                    "on-tertiary-container": "#3980f4",
+                    "on-error-container": "#93000a",
+                    "background": "#f7f9fb",
+                    "on-primary": "#ffffff",
+                    "tertiary": "#000000",
+                    "tertiary-fixed": "#d8e2ff",
+                    "inverse-primary": "#bec6e0",
+                    "primary-fixed": "#dae2fd"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "stack-sm": "8px",
+                    "gutter": "24px",
+                    "sidebar-width": "260px",
+                    "margin-desktop": "32px",
+                    "container-max": "1440px",
+                    "stack-md": "16px",
+                    "margin-mobile": "16px",
+                    "stack-lg": "32px"
+            },
+            "fontFamily": {
+                    "data-mono": ["JetBrains Mono"],
+                    "body-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-caps": ["Inter"]
+            },
+            "fontSize": {
+                    "data-mono": ["13px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-sm": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-sm": ["12px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            display: inline-block;
+            line-height: 1;
+        }
+        .sidebar-active {
+            transition: transform 0.15s ease-out;
+        }
+        .sidebar-active:active {
+            transform: translateX(4px);
+        }
+        .upload-zone:hover {
+            background-color: #F1F5F9;
+            border-color: #2563EB;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen">
+<!-- TopNavBar (Shared Component) -->
+<header class="flex justify-between items-center w-full px-margin-desktop h-16 sticky top-0 z-50 bg-medical-white dark:bg-surface-container-high border-b border-border-subtle dark:border-outline-variant">
+<div class="flex items-center gap-stack-lg">
+<span class="font-headline-md text-headline-md font-bold text-primary dark:text-inverse-primary">MedVault</span>
+<nav class="hidden md:flex gap-stack-md">
+<a class="font-label-caps text-label-caps text-professional-slate dark:text-on-surface-variant hover:text-surgical-blue transition-colors duration-200" href="#">Dashboard</a>
+<a class="font-label-caps text-label-caps text-surgical-blue font-bold border-b-2 border-surgical-blue pb-1" href="#">Ingestion</a>
+<a class="font-label-caps text-label-caps text-professional-slate dark:text-on-surface-variant hover:text-surgical-blue transition-colors duration-200" href="#">Records</a>
+<a class="font-label-caps text-label-caps text-professional-slate dark:text-on-surface-variant hover:text-surgical-blue transition-colors duration-200" href="#">Analytics</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="material-symbols-outlined text-professional-slate hover:text-surgical-blue transition-colors">notifications</button>
+<button class="material-symbols-outlined text-professional-slate hover:text-surgical-blue transition-colors">settings</button>
+<img alt="Clinician profile avatar" class="w-8 h-8 rounded-full border border-border-subtle object-cover" data-alt="Close-up professional portrait of a confident medical clinician in a brightly lit, clean laboratory environment. The lighting is soft and high-key, emphasizing a clinical white and surgical blue color palette. The background is a blurred high-tech medical facility, conveying expertise, trust, and meticulous professional precision." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlUBagcBVJA4GDKefo2HaOgtaD81p4oONlg8_PeryTwkGkCWGsevbnTcPZijUqf5YNu1u-AA4spWBTKjIPNNOk69vziYIjRSZJk4mqKZP0VcKgSBplsE8gt-KA5rY7xkIVioK_StM148sKvAPaoe4xquujAO9mlxB_bXizUy6r59dF480_xsXYsWmT1If0zJnrsndw-QzLSskoNv7_LC0oTQ-HYjfZuTVW4tKx2bGvx8XC1BE0eNur1H3JvKiflSKACHI6b0DR_gY"/>
+</div>
+</header>
+<!-- SideNavBar (Shared Component) -->
+<aside class="fixed left-0 top-0 h-full flex flex-col p-stack-md gap-stack-sm z-40 bg-medical-white dark:bg-surface-container border-r border-border-subtle dark:border-outline-variant hidden md:flex w-sidebar-width">
+<div class="mb-stack-lg px-2">
+<h1 class="font-headline-sm text-headline-sm font-bold text-surgical-blue">MedVault Pro</h1>
+<p class="font-label-caps text-label-caps text-professional-slate opacity-70">Clinical Intelligence</p>
+</div>
+<div class="flex flex-col gap-1 grow">
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-caps text-label-caps">Dashboard</span>
+</button>
+<button class="flex items-center gap-3 p-3 bg-surface-container-low dark:bg-secondary-container text-surgical-blue dark:text-on-secondary-container font-semibold rounded-lg sidebar-active">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">upload_file</span>
+<span class="font-label-caps text-label-caps">Ingestion</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all">
+<span class="material-symbols-outlined">database</span>
+<span class="font-label-caps text-label-caps">Records</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all">
+<span class="material-symbols-outlined">terminal</span>
+<span class="font-label-caps text-label-caps">SQL Console</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright dark:hover:bg-surface-variant rounded-lg transition-all">
+<span class="material-symbols-outlined">verified_user</span>
+<span class="font-label-caps text-label-caps">Security</span>
+</button>
+</div>
+<button class="mt-auto mb-stack-md bg-surgical-blue text-medical-white font-label-caps text-label-caps py-3 rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-sm">add</span>
+            New Upload
+        </button>
+<div class="flex flex-col gap-1 border-t border-border-subtle pt-stack-md">
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright rounded-lg transition-all">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-caps text-label-caps">Help Center</span>
+</button>
+<button class="flex items-center gap-3 p-3 text-professional-slate dark:text-on-surface-variant hover:bg-surface-bright rounded-lg transition-all">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-caps text-label-caps">Logout</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="md:ml-sidebar-width p-margin-mobile md:p-margin-desktop">
+<div class="max-w-container-max mx-auto space-y-stack-lg">
+<!-- Header Section -->
+<section class="flex flex-col md:flex-row md:items-end justify-between gap-stack-md">
+<div>
+<h2 class="font-display-lg text-display-lg text-primary">Ingestion Portal</h2>
+<p class="font-body-lg text-body-lg text-professional-slate">Process and validate clinical datasets for the MedVault repository.</p>
+</div>
+<div class="flex items-center gap-stack-sm bg-medical-white p-2 rounded-full border border-border-subtle">
+<span class="flex items-center gap-2 px-3 py-1 bg-secondary-container/20 text-on-secondary-container rounded-full font-label-caps text-label-caps">
+<span class="w-2 h-2 rounded-full bg-secondary"></span>
+                        System Health: Optimal
+                    </span>
+</div>
+</section>
+<!-- Metrics Grid -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="bg-medical-white p-stack-md rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-professional-slate">Today's Volume</p>
+<h3 class="font-display-lg text-display-lg text-primary mt-1">1.2 TB</h3>
+</div>
+<div class="mt-4 h-1 w-full bg-surface-container rounded-full overflow-hidden">
+<div class="h-full bg-surgical-blue w-[65%]"></div>
+</div>
+</div>
+<div class="bg-medical-white p-stack-md rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-professional-slate">Records Validated</p>
+<h3 class="font-display-lg text-display-lg text-primary mt-1">42,891</h3>
+</div>
+<p class="text-secondary font-label-caps text-label-caps mt-4 flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">trending_up</span> +12% from yesterday
+                    </p>
+</div>
+<div class="bg-medical-white p-stack-md rounded-xl border border-border-subtle shadow-sm flex flex-col justify-between">
+<div>
+<p class="font-label-caps text-label-caps text-professional-slate">Active Pipelines</p>
+<h3 class="font-display-lg text-display-lg text-primary mt-1">08</h3>
+</div>
+<div class="flex gap-1 mt-4">
+<div class="h-1.5 w-full bg-secondary rounded-full"></div>
+<div class="h-1.5 w-full bg-secondary rounded-full"></div>
+<div class="h-1.5 w-full bg-secondary rounded-full"></div>
+<div class="h-1.5 w-full bg-surface-container rounded-full"></div>
+</div>
+</div>
+</section>
+<!-- Bento Ingestion Section -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-gutter">
+<!-- Large Dropzone -->
+<div class="lg:col-span-8 bg-medical-white p-stack-lg rounded-xl border border-border-subtle shadow-sm flex flex-col">
+<div class="mb-stack-md">
+<h4 class="font-headline-sm text-headline-sm text-primary">Data Pipeline Ingestion</h4>
+<p class="font-body-md text-body-md text-professional-slate">Upload DICOM, HL7, or structured clinical CSV files.</p>
+</div>
+<div class="upload-zone grow border-2 border-dashed border-border-subtle rounded-xl flex flex-col items-center justify-center p-stack-lg transition-all cursor-pointer group" id="dropzone">
+<div class="w-16 h-16 bg-surface-container-low rounded-full flex items-center justify-center mb-stack-md group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-surgical-blue text-4xl">cloud_upload</span>
+</div>
+<p class="font-headline-sm text-headline-sm text-primary mb-1">Drag and drop files here</p>
+<p class="font-body-sm text-body-sm text-professional-slate mb-stack-lg text-center max-w-xs">Supported formats: .zip, .csv, .hl7, .dcm. Maximum file size: 5GB per batch.</p>
+<button class="bg-surgical-blue text-medical-white px-stack-lg py-stack-sm rounded-lg font-label-caps text-label-caps shadow-sm hover:brightness-110 transition-all">
+                            Browse Files
+                        </button>
+</div>
+</div>
+<!-- Pipeline Status / Side Panel -->
+<div class="lg:col-span-4 flex flex-col gap-gutter">
+<div class="bg-primary-container text-on-primary-container p-stack-md rounded-xl shadow-sm relative overflow-hidden group">
+<div class="relative z-10">
+<h4 class="font-label-caps text-label-caps opacity-80 mb-2">Auto-Validation Engine</h4>
+<p class="font-body-md text-body-md leading-relaxed">System is currently scanning 248 fields per record for HIPAA compliance and structural integrity.</p>
+<div class="mt-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary-container" style="font-variation-settings: 'FILL' 1;">verified</span>
+<span class="font-label-caps text-label-caps">Advanced Encryption Active</span>
+</div>
+</div>
+<!-- Decorative SVG Pattern -->
+<div class="absolute top-0 right-0 opacity-10 group-hover:opacity-20 transition-opacity">
+<svg fill="currentColor" height="120" viewbox="0 0 100 100" width="120">
+<circle cx="50" cy="50" fill="none" r="40" stroke="white" stroke-width="2"></circle>
+<path d="M50 10 L50 90 M10 50 L90 50" stroke="white" stroke-width="1"></path>
+</svg>
+</div>
+</div>
+<div class="bg-medical-white p-stack-md rounded-xl border border-border-subtle shadow-sm flex flex-col grow">
+<h4 class="font-label-caps text-label-caps text-professional-slate mb-stack-md">Current Queue</h4>
+<div class="space-y-stack-sm">
+<div class="flex items-center justify-between p-stack-sm bg-surface-container-low rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-surgical-blue">description</span>
+<span class="font-body-sm text-body-sm font-semibold truncate max-w-[120px]">CT_Scan_Batch_A2</span>
+</div>
+<span class="text-surgical-blue font-data-mono text-data-mono">45%</span>
+</div>
+<div class="flex items-center justify-between p-stack-sm bg-surface-container-low rounded-lg">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-surgical-blue">description</span>
+<span class="font-body-sm text-body-sm font-semibold truncate max-w-[120px]">Patient_Records_Export</span>
+</div>
+<span class="text-professional-slate font-data-mono text-data-mono">Queued</span>
+</div>
+</div>
+<button class="mt-auto pt-stack-md text-surgical-blue font-label-caps text-label-caps text-center border-t border-border-subtle hover:underline">View Pipeline Manager</button>
+</div>
+</div>
+</section>
+<!-- Recent Ingestions Table -->
+<section class="bg-medical-white rounded-xl border border-border-subtle shadow-sm overflow-hidden">
+<div class="px-stack-md py-stack-md border-b border-border-subtle flex justify-between items-center">
+<h4 class="font-headline-sm text-headline-sm text-primary">Recent Ingestions</h4>
+<button class="text-professional-slate hover:text-surgical-blue material-symbols-outlined">filter_list</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead class="bg-surface-bright border-b border-border-subtle">
+<tr>
+<th class="px-stack-md py-3 font-label-caps text-label-caps text-professional-slate">Batch ID</th>
+<th class="px-stack-md py-3 font-label-caps text-label-caps text-professional-slate">Source</th>
+<th class="px-stack-md py-3 font-label-caps text-label-caps text-professional-slate">Records</th>
+<th class="px-stack-md py-3 font-label-caps text-label-caps text-professional-slate">Status</th>
+<th class="px-stack-md py-3 font-label-caps text-label-caps text-professional-slate text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-border-subtle">
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-stack-md py-4 font-data-mono text-data-mono text-primary">#MV-8829-X</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-professional-slate">General Hospital - Radiology</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-primary">1,240</td>
+<td class="px-stack-md py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container/20 text-on-secondary-container">
+                                        Validated
+                                    </span>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="text-surgical-blue material-symbols-outlined hover:bg-surface-container-low p-1 rounded">open_in_new</button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-stack-md py-4 font-data-mono text-data-mono text-primary">#MV-8828-A</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-professional-slate">St. Mary's Pediatric Wing</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-primary">548</td>
+<td class="px-stack-md py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-error-container text-error">
+                                        Failed
+                                    </span>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="text-surgical-blue material-symbols-outlined hover:bg-surface-container-low p-1 rounded">error_outline</button>
+</td>
+</tr>
+<tr class="hover:bg-slate-50 transition-colors">
+<td class="px-stack-md py-4 font-data-mono text-data-mono text-primary">#MV-8827-C</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-professional-slate">LabCorp Integrated Feed</td>
+<td class="px-stack-md py-4 font-body-md text-body-md text-primary">8,102</td>
+<td class="px-stack-md py-4">
+<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-container/20 text-on-secondary-container">
+                                        Validated
+                                    </span>
+</td>
+<td class="px-stack-md py-4 text-right">
+<button class="text-surgical-blue material-symbols-outlined hover:bg-surface-container-low p-1 rounded">open_in_new</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<!-- Micro-interactions Script -->
+<script>
+        const dropzone = document.getElementById('dropzone');
+        
+        ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, preventDefaults, false);
+        });
+
+        function preventDefaults (e) {
+            e.preventDefault();
+            e.stopPropagation();
+        }
+
+        ['dragenter', 'dragover'].forEach(eventName => {
+            dropzone.addEventListener(eventName, () => {
+                dropzone.classList.add('bg-blue-50', 'border-surgical-blue');
+            }, false);
+        });
+
+        ['dragleave', 'drop'].forEach(eventName => {
+            dropzone.addEventListener(eventName, () => {
+                dropzone.classList.remove('bg-blue-50', 'border-surgical-blue');
+            }, false);
+        });
+
+        dropzone.addEventListener('drop', () => {
+            alert('File ingestion sequence initiated. Analyzing structural compliance...');
+        }, false);
+    </script>
+</body></html>

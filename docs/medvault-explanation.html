@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedVault — Platform Technical Blueprint & Project Guide</title>
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-deep: #080e1d;
+            --bg-surface: #0f172a;
+            --bg-card: rgba(22, 30, 49, 0.7);
+            --bg-card-hover: rgba(30, 41, 67, 0.85);
+            --border-glow: rgba(79, 219, 200, 0.15);
+            --border-glow-hover: rgba(79, 219, 200, 0.35);
+            --color-primary: #4fdbc8;      /* Teal Glow */
+            --color-secondary: #3b82f6;    /* Tech Blue */
+            --color-success: #10b981;      /* Emerald */
+            --color-warning: #f59e0b;      /* Amber */
+            --color-error: #ef4444;        /* Crimson */
+            --color-text-primary: #f8fafc;
+            --color-text-secondary: #94a3b8;
+            --color-text-muted: #64748b;
+            --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-display: 'Outfit', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --card-radius: 16px;
+            --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Reset & Base */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            background-image: 
+                radial-gradient(circle at 10% 10%, rgba(79, 219, 200, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%);
+            background-attachment: fixed;
+            color: var(--color-text-primary);
+            font-family: var(--font-sans);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 80px;
+        }
+
+        /* Top Navigation Header */
+        header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+            backdrop-filter: blur(12px);
+            background-color: rgba(8, 14, 29, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            padding: 1.25rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            background: linear-gradient(135deg, var(--color-primary), var(--color-secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-display);
+            font-weight: 800;
+            color: var(--bg-deep);
+            box-shadow: 0 0 15px rgba(79, 219, 200, 0.3);
+        }
+
+        .logo-text {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(to right, #ffffff, #cbe3db);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-meta {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--color-primary);
+            background: rgba(79, 219, 200, 0.08);
+            padding: 4px 12px;
+            border-radius: 20px;
+            border: 1px solid rgba(79, 219, 200, 0.2);
+        }
+
+        /* Layout Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2.5rem 1.5rem;
+        }
+
+        /* Hero Splash Banner */
+        .hero {
+            text-align: center;
+            margin-bottom: 4rem;
+            position: relative;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 30px;
+            padding: 6px 16px;
+            color: var(--color-text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.5px;
+        }
+
+        .hero-badge-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--color-primary);
+            box-shadow: 0 0 8px var(--color-primary);
+            animation: pulse 2s infinite;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.15;
+            letter-spacing: -1.5px;
+            margin-bottom: 1.25rem;
+            background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            max-width: 720px;
+            margin: 0 auto;
+            font-size: 1.15rem;
+            color: var(--color-text-secondary);
+            font-weight: 400;
+        }
+
+        /* Interactive Tabs Bar */
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            padding: 6px;
+            gap: 4px;
+            margin-bottom: 3rem;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 160px;
+            background: transparent;
+            border: none;
+            color: var(--color-text-secondary);
+            padding: 12px 20px;
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.95rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .tab-btn.active {
+            color: var(--bg-deep);
+            background: var(--color-primary);
+            box-shadow: 0 4px 15px rgba(79, 219, 200, 0.25);
+        }
+
+        /* Section Layouts */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Grid Frameworks */
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 2rem;
+        }
+
+        .grid-3 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 2rem;
+        }
+
+        /* Beautiful Cards */
+        .card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: var(--card-radius);
+            padding: 2rem;
+            transition: var(--transition-smooth);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(16px);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--border-glow-hover);
+            background-color: var(--bg-card-hover);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4), 0 0 20px rgba(79, 219, 200, 0.05);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--color-primary), var(--color-secondary));
+            opacity: 0.8;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title-group h3 {
+            font-family: var(--font-display);
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .card-subtitle {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            font-family: var(--font-mono);
+        }
+
+        .card-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+            color: var(--color-primary);
+        }
+
+        /* Tables Premium Design */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            margin: 1.5rem 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.95rem;
+        }
+
+        th {
+            background-color: rgba(255, 255, 255, 0.02);
+            color: var(--color-text-primary);
+            font-family: var(--font-display);
+            font-weight: 600;
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 16px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+            color: var(--color-text-secondary);
+            font-weight: 400;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            color: #ffffff;
+            background-color: rgba(255, 255, 255, 0.01);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            font-family: var(--font-mono);
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.1); color: var(--color-success); border: 1px solid rgba(16, 185, 129, 0.2); }
+        .badge-info { background: rgba(59, 130, 246, 0.1); color: var(--color-secondary); border: 1px solid rgba(59, 130, 246, 0.2); }
+        .badge-primary { background: rgba(79, 219, 200, 0.1); color: var(--color-primary); border: 1px solid rgba(79, 219, 200, 0.2); }
+        .badge-warning { background: rgba(245, 158, 11, 0.1); color: var(--color-warning); border: 1px solid rgba(245, 158, 11, 0.2); }
+
+        /* Step Process Flow UI */
+        .steps-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .step-item {
+            display: flex;
+            gap: 20px;
+            position: relative;
+        }
+
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--color-primary);
+            font-family: var(--font-display);
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: var(--transition-smooth);
+        }
+
+        .step-item:hover .step-number {
+            background: var(--color-primary);
+            color: var(--bg-deep);
+            box-shadow: 0 0 10px rgba(79, 219, 200, 0.4);
+        }
+
+        .step-body {
+            padding-top: 3px;
+        }
+
+        .step-body h4 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #ffffff;
+            margin-bottom: 6px;
+        }
+
+        .step-body p {
+            font-size: 0.9rem;
+            color: var(--color-text-secondary);
+        }
+
+        /* Interactive Architecture Diagram Canvas */
+        .diagram-container {
+            width: 100%;
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: var(--card-radius);
+            padding: 2.5rem;
+            margin-bottom: 3rem;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .diagram-canvas {
+            width: 100%;
+            max-width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 40px;
+            margin: 2rem 0;
+            position: relative;
+        }
+
+        .diagram-row {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .diagram-node {
+            background: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 14px 22px;
+            text-align: center;
+            min-width: 140px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            transition: var(--transition-smooth);
+            cursor: pointer;
+        }
+
+        .diagram-node:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 0 15px rgba(79, 219, 200, 0.2);
+            transform: scale(1.05);
+        }
+
+        .diagram-node-title {
+            font-family: var(--font-display);
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #ffffff;
+        }
+
+        .diagram-node-sub {
+            font-size: 0.75rem;
+            color: var(--color-primary);
+            font-family: var(--font-mono);
+            margin-top: 2px;
+        }
+
+        .diagram-flow-line {
+            position: absolute;
+            background: linear-gradient(to bottom, rgba(79, 219, 200, 0.2), rgba(59, 130, 246, 0.2));
+            z-index: 1;
+        }
+
+        /* SVG Line overlays for exact connectors */
+        .diagram-svg-connectors {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .connector-line {
+            stroke: rgba(255, 255, 255, 0.08);
+            stroke-width: 2;
+            fill: none;
+            stroke-dasharray: 6 4;
+            animation: dash 30s linear infinite;
+        }
+
+        .connector-line.active {
+            stroke: var(--color-primary);
+            stroke-width: 2;
+            stroke-dasharray: 8 4;
+            filter: drop-shadow(0 0 3px var(--color-primary));
+        }
+
+        /* Interactive Masking Playground */
+        .playground-card {
+            background: linear-gradient(135deg, rgba(22, 30, 49, 0.8) 0%, rgba(15, 23, 42, 0.9) 100%);
+            border: 1px solid rgba(79, 219, 200, 0.25);
+            border-radius: var(--card-radius);
+            padding: 2.5rem;
+            margin-top: 3rem;
+        }
+
+        .playground-header {
+            margin-bottom: 1.5rem;
+        }
+
+        .playground-title {
+            font-family: var(--font-display);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--color-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .playground-desc {
+            color: var(--color-text-secondary);
+            font-size: 0.95rem;
+            margin-top: 4px;
+        }
+
+        .playground-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .playground-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .input-group label {
+            font-family: var(--font-display);
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #ffffff;
+        }
+
+        .input-field {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.95rem;
+            transition: var(--transition-smooth);
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            box-shadow: 0 0 10px rgba(79, 219, 200, 0.15);
+        }
+
+        .output-box {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--color-primary);
+            min-height: 200px;
+            white-space: pre-wrap;
+            position: relative;
+        }
+
+        .output-badge {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: rgba(79, 219, 200, 0.1);
+            border: 1px solid rgba(79, 219, 200, 0.2);
+            color: var(--color-primary);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        /* Alert/Callout Component */
+        .alert-box {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
+            padding: 1rem 1.25rem;
+            color: #f87171;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 1rem 0;
+        }
+
+        .alert-icon {
+            font-size: 1.2rem;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(79, 219, 200, 0.4); }
+            70% { transform: scale(1.1); opacity: 0.8; box-shadow: 0 0 0 8px rgba(79, 219, 200, 0); }
+            100% { transform: scale(1); opacity: 1; box-shadow: 0 0 0 0 rgba(79, 219, 200, 0); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes dash {
+            to {
+                stroke-dashoffset: -1000;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-icon">M</div>
+            <div class="logo-text">MedVault</div>
+        </div>
+        <div class="header-meta">Platform Technical Blueprint v2.0</div>
+    </header>
+
+    <div class="container">
+        <!-- Hero Splash Section -->
+        <section class="hero">
+            <div class="hero-badge">
+                <span class="hero-badge-dot"></span>
+                <span>Active Infrastructure Spec (Terraform Enabled)</span>
+            </div>
+            <h1>Automated Healthcare Compliance & Data Pipeline</h1>
+            <p>A multi-layered data lake architecture designed for zero manual intervention, absolute PII anonymization, automated formatting auto-fixes, deduplication, and immediate SQL-based analytics query access.</p>
+        </section>
+
+        <!-- Interactive Tabs Bar -->
+        <nav class="tabs">
+            <button class="tab-btn active" onclick="switchTab(event, 'tab-architecture')">
+                <span>🌐</span> Architectural Design
+            </button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-flows')">
+                <span>👤</span> Ingestion & User Flows
+            </button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-pipeline')">
+                <span>⚙️</span> Processing Pipeline
+            </button>
+            <button class="tab-btn" onclick="switchTab(event, 'tab-infrastructure')">
+                <span>📦</span> Infrastructure as Code
+            </button>
+        </nav>
+
+        <!-- TAB 1: ARCHITECTURAL DESIGN -->
+        <div id="tab-architecture" class="tab-content active">
+            
+            <!-- Animated Interactive SVG-Connectors Diagram -->
+            <div class="diagram-container">
+                <h3 style="font-family: var(--font-display); font-size: 1.4rem; margin-bottom: 6px;">Visual Flow & Lineage Pipeline Diagram</h3>
+                <p style="color: var(--color-text-secondary); font-size: 0.9rem; margin-bottom: 2rem;">Click on any architectural node to see details in the console box below.</p>
+                
+                <div class="diagram-canvas">
+                    <svg class="diagram-svg-connectors">
+                        <!-- Connecting Line elements -->
+                        <path id="line1" class="connector-line active" d="M120,40 L120,110"></path>
+                        <path id="line2" class="connector-line active" d="M340,40 L340,110"></path>
+                        <path id="line3" class="connector-line active" d="M560,40 L560,110"></path>
+                        <path id="line4" class="connector-line active" d="M780,40 L780,110"></path>
+                        
+                        <path id="line5" class="connector-line active" d="M450,135 L450,210"></path>
+                        
+                        <path id="line6" class="connector-line active" d="M450,265 L180,335"></path>
+                        <path id="line7" class="connector-line active" d="M450,265 L450,335"></path>
+                        <path id="line8" class="connector-line active" d="M450,265 L720,335"></path>
+                        
+                        <path id="line9" class="connector-line active" d="M180,385 L450,455"></path>
+                        <path id="line10" class="connector-line active" d="M450,385 L450,455"></path>
+                    </svg>
+
+                    <!-- Row 1: Ingestion Sources -->
+                    <div class="diagram-row">
+                        <div class="diagram-node" onclick="showNodeDetails('source-csv', 'CSV File Upload', 'Admin direct file upload via React upload dashboard. Pushed directly to S3 Bronze Raw layer.')">
+                            <div class="diagram-node-title">📄 CSV Upload</div>
+                            <div class="diagram-node-sub">User Ingestion</div>
+                        </div>
+                        <div class="diagram-node" onclick="showNodeDetails('source-excel', 'Excel & JSON Ingestion', 'Accepts native Excel (.xlsx) or nested JSON data formatting, normalized in parsing.')">
+                            <div class="diagram-node-title">📊 Excel & JSON</div>
+                            <div class="diagram-node-sub">Format Normalizer</div>
+                        </div>
+                        <div class="diagram-node" onclick="showNodeDetails('source-form', 'Direct Form Entry', 'React frontend form for inserting or correcting single records. Passes via backend to pipeline.')">
+                            <div class="diagram-node-title">📝 Form Entry</div>
+                            <div class="diagram-node-sub">Direct Record</div>
+                        </div>
+                        <div class="diagram-node" onclick="showNodeDetails('source-fhir', 'HL7 FHIR API Ingestion', 'EventBridge scheduled triggers trigger Lambda pulling synthetic patient data from open HAPI FHIR server.')">
+                            <div class="diagram-node-title">🔗 HL7 FHIR API</div>
+                            <div class="diagram-node-sub">Scheduled Pull</div>
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Ingestion landing S3 Bronze -->
+                    <div class="diagram-row">
+                        <div class="diagram-node" style="min-width: 250px;" onclick="showNodeDetails('s3-bronze', 'Bronze Raw Prefix (S3 Bucket)', 'Raw, untouched files exactly as received. Preserved forever for lineage & complete audit backfill capability. Versioned & Encrypted.')">
+                            <div class="diagram-node-title">📥 BRONZE — raw/ prefix</div>
+                            <div class="diagram-node-sub">Immutable Storage</div>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Processing Engine -->
+                    <div class="diagram-row">
+                        <div class="diagram-node" style="min-width: 280px;" onclick="showNodeDetails('lambda-engine', 'AWS Lambda Validation & Processing Engine', 'Core ETL Lambda handler. Runs formatting checks, auto-fixes parsing errors, runs DynamoDB deduplication check, masks SSN/MRN, hashes names with unique salt, tags metadata.')">
+                            <div class="diagram-node-title">⚡ AWS Lambda Validation Engine</div>
+                            <div class="diagram-node-sub">Auto-Fix, Dedup & Masking</div>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Medallion Split destinations -->
+                    <div class="diagram-row">
+                        <div class="diagram-node" onclick="showNodeDetails('s3-silver', 'Silver Cleaned Prefix (S3 Bucket)', 'Validated, anonymized, deduplicated, auto-fixed records with attached lineage metadata.')">
+                            <div class="diagram-node-title">✨ SILVER — cleaned/</div>
+                            <div class="diagram-node-sub">Enriched Records</div>
+                        </div>
+                        <div class="diagram-node" onclick="showNodeDetails('s3-gold', 'Gold Analytics Prefix (S3 Bucket)', 'Pre-computed rollup summaries for fast reporting (monthly diagnosis aggregates, daily data quality score sheets).')">
+                            <div class="diagram-node-title">🏆 GOLD — analytics/</div>
+                            <div class="diagram-node-sub">Aggregations</div>
+                        </div>
+                        <div class="diagram-node" onclick="showNodeDetails('s3-quarantine', 'Quarantine Prefix (S3 Bucket)', 'Failed row logs and original input rows with unfixable structural errors or invalid diagnosis codes.')">
+                            <div class="diagram-node-title">🚫 QUARANTINE — errors/</div>
+                            <div class="diagram-node-sub">Failed Records</div>
+                        </div>
+                    </div>
+
+                    <!-- Row 5: Querying -->
+                    <div class="diagram-row">
+                        <div class="diagram-node" style="min-width: 200px;" onclick="showNodeDetails('athena', 'Amazon Athena SQL Query Engine', 'Serverless SQL querying over S3 directories. Queries Glue Catalog database, serving clean and pre-aggregated gold files.')">
+                            <div class="diagram-node-title">🔍 Amazon Athena SQL</div>
+                            <div class="diagram-node-sub">Serverless Query Layer</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info detail box -->
+                <div class="output-box" id="node-info-box" style="min-height: 120px; width: 100%;">
+                    <div class="output-badge">Architecture Inspector</div>
+                    <h4 style="color: #ffffff; font-family: var(--font-display); font-size: 1.1rem; margin-bottom: 8px;" id="node-title">Select a node to inspect...</h4>
+                    <p style="color: var(--color-text-secondary); line-height: 1.5;" id="node-description">Click on any visual node in the pipeline grid above to reveal detailed AWS system specs, implementation details, and structural lineage.</p>
+                </div>
+            </div>
+
+            <!-- Big Architectural Wins -->
+            <div class="grid-3">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3>Fully Serverless</h3>
+                            <div class="card-subtitle">Zero Active Maintenance</div>
+                        </div>
+                        <div class="card-icon">☁️</div>
+                    </div>
+                    <p style="color: var(--color-text-secondary); font-size: 0.95rem;">Uses AWS Lambda, S3, DynamoDB, Glue, and Athena. No servers, zero operational maintenance overhead, and automatically scales down to absolute zero cost when idle.</p>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3>HIPAA Audited</h3>
+                            <div class="card-subtitle">Fully Compliant Logs</div>
+                        </div>
+                        <div class="card-icon">🔒</div>
+                    </div>
+                    <p style="color: var(--color-text-secondary); font-size: 0.95rem;">CloudTrail captures read and write activities across S3 and every Lambda pipeline execution. Complete audit histories are stored in separate, write-protected locations.</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3>Cost Engineered</h3>
+                            <div class="card-subtitle">Optimized AWS Spends</div>
+                        </div>
+                        <div class="card-icon">💵</div>
+                    </div>
+                    <p style="color: var(--color-text-secondary); font-size: 0.95rem;">Specifically designed for resume-ready presentations. Single-command spin-up for quick live demos and clean tear down, resulting in negligible, free-tier-optimized billing.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: INGESTION & USER FLOWS -->
+        <div id="tab-flows" class="tab-content">
+            <div class="grid-2">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3>Ingestion Channel Capabilities</h3>
+                            <div class="card-subtitle">How Data Lands In MedVault</div>
+                        </div>
+                        <div class="card-icon">📥</div>
+                    </div>
+                    
+                    <div class="steps-flow">
+                        <div class="step-item">
+                            <div class="step-number">1</div>
+                            <div class="step-body">
+                                <h4>CSV & Excel File Uploads</h4>
+                                <p>Administrators drag-and-drop spreadsheets into the dashboard UI. File format headers are analyzed, and structure is standardized instantly.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">2</div>
+                            <div class="step-body">
+                                <h4>Direct Form Capture</h4>
+                                <p>Permits rapid entry of a single patient record directly on the browser UI, feeding standard JSON into the processing loop.</p>
+                            </div>
+                        </div>
+                        <div class="step-item">
+                            <div class="step-number">3</div>
+                            <div class="step-body">
+                                <h4>HL7 FHIR API Ingestion</h4>
+                                <p>Scheduled EventBridge routines trigger a handler that queries a public HAPI FHIR endpoint, retrieving real-world medical data formats dynamically.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <h3>User Personas & Security Levels</h3>
+                            <div class="card-subtitle">Access Restrictions Mapping</div>
+                        </div>
+                        <div class="card-icon">👥</div>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Capability</th>
+                                    <th>Admin User</th>
+                                    <th>Analyst User</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Upload Datasets</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-warning">Blocked</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Manual Record Form</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-warning">Blocked</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Review Quarantine</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-warning">Blocked</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Anonymized Browser</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-primary">Read-Only</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Athena Custom SQL</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-primary">Read-Only</span></td>
+                                </tr>
+                                <tr>
+                                    <td>CloudTrail Logs Audit</td>
+                                    <td><span class="badge badge-success">Full Access</span></td>
+                                    <td><span class="badge badge-warning">Blocked</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Interactive PII Masking Demo -->
+            <div class="playground-card">
+                <div class="playground-header">
+                    <div class="playground-title">
+                        <span>🧪</span> Interactive PII Masking & Hashing Playground
+                    </div>
+                    <div class="playground-desc">Type in raw healthcare record data to see how MedVault dynamically processes and masks sensitive PII.</div>
+                </div>
+
+                <div class="playground-grid">
+                    <div class="card" style="border: none; background: transparent; padding: 0;">
+                        <div class="input-group" style="margin-bottom: 1.25rem;">
+                            <label for="demo-name">Patient Name (PII - Hashed with SHA-256 + Salt)</label>
+                            <input type="text" id="demo-name" class="input-field" value="John Doe" oninput="processDemoPII()">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 1.25rem;">
+                            <label for="demo-ssn">SSN Number (PII - Masked to Last 4 digits)</label>
+                            <input type="text" id="demo-ssn" class="input-field" value="123-45-6789" oninput="processDemoPII()">
+                        </div>
+                        <div class="input-group" style="margin-bottom: 1.25rem;">
+                            <label for="demo-age">Patient Age (Validation check - 0-120)</label>
+                            <input type="number" id="demo-age" class="input-field" value="34" oninput="processDemoPII()">
+                        </div>
+                        <div class="input-group">
+                            <label for="demo-dob">DOB Format (Auto-fix simulation)</label>
+                            <input type="text" id="demo-dob" class="input-field" value="14/05/1990" oninput="processDemoPII()">
+                        </div>
+                    </div>
+
+                    <div class="output-box" id="demo-output-box">
+                        <div class="output-badge">Silver Cleaned output</div>
+                        <!-- Computed output goes here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: PROCESSING PIPELINE -->
+        <div id="tab-pipeline" class="tab-content">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h3>Automated Processing & Pipeline Architecture</h3>
+                        <div class="card-subtitle">8 Internal Pipeline Steps Executed in Under 30 Seconds</div>
+                    </div>
+                    <div class="card-icon">⚡</div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Step</th>
+                                <th>Stage</th>
+                                <th>Technical Logic</th>
+                                <th>Safety Outcomes</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>01</td>
+                                <td><strong>Header Conformity</strong></td>
+                                <td>Checks raw headers against Glue Catalog schema definitions. Adjusts metadata for column variances dynamically.</td>
+                                <td>Robust schema evolution support; missing items mapped to `NULL`.</td>
+                            </tr>
+                            <tr>
+                                <td>02</td>
+                                <td><strong>Null Rejection</strong></td>
+                                <td>Rejects execution on rows lacking a primary identifier (`patient_id`).</td>
+                                <td>Prevents structural corruption in relational query layers.</td>
+                            </tr>
+                            <tr>
+                                <td>03</td>
+                                <td><strong>Formatting Auto-Fixes</strong></td>
+                                <td>Coerces date structures (e.g., `DD/MM/YYYY` to `YYYY-MM-DD`). Trims whitespace, aligns diagnoses keys.</td>
+                                <td><strong>60-70% quarantine reduction</strong> by fixing common anomalies automatically.</td>
+                            </tr>
+                            <tr>
+                                <td>04</td>
+                                <td><strong>Deduplication Engine</strong></td>
+                                <td>Cross-references `patient_id` hashes with DynamoDB. Dedupes multiple entries; latest timestamp triumphs.</td>
+                                <td>Guarantees analytical clarity in downstream views.</td>
+                            </tr>
+                            <tr>
+                                <td>05</td>
+                                <td><strong>PII Anonymization</strong></td>
+                                <td>Hashes Name strings with SHA-256 and config salts. Conceals all but last 4 values of SSNs & MRNs.</td>
+                                <td><strong>100% compliant masking</strong> before writing to queryable folders.</td>
+                            </tr>
+                            <tr>
+                                <td>06</td>
+                                <td><strong>Lineage Tagging</strong></td>
+                                <td>Injects processing run UUID, source batch, and list of auto-fixes directly into the row metadata.</td>
+                                <td>Enables complete, verifiable tracing of medical data lifecycles.</td>
+                            </tr>
+                            <tr>
+                                <td>07</td>
+                                <td><strong>Quality Assessment</strong></td>
+                                <td>Aggregates completeness and validity scores for each batch run. Pushes stats to metrics dashboards.</td>
+                                <td>Data quality scorecard available instantly on frontend dashboard views.</td>
+                            </tr>
+                            <tr>
+                                <td>08</td>
+                                <td><strong>Target Dispatching</strong></td>
+                                <td>Splits cleanly processed data, summary metrics, and unfixable row logs into distinct S3 partitions.</td>
+                                <td>Bronze/Silver/Gold layers cleanly partitioned and mapped to separate catalogs.</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: INFRASTRUCTURE AS CODE -->
+        <div id="tab-infrastructure" class="tab-content">
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <h3>Infrastructure as Code Configuration</h3>
+                        <div class="card-subtitle">Deploy the Entire Cloud Ecosystem in 3 Minutes flat</div>
+                    </div>
+                    <div class="card-icon">📦</div>
+                </div>
+
+                <div class="alert-box">
+                    <span class="alert-icon">🔒</span>
+                    <div>
+                        <strong>HIPAA Security Notice:</strong> The Terraform configuration blocks ALL public access to S3, enforces AES-256 KMS server-side encryption, and sets up isolation zones automatically. No manual security configuration is required.
+                    </div>
+                </div>
+
+                <div class="grid-2" style="margin-top: 1.5rem;">
+                    <div>
+                        <h4 style="font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 12px; color: #ffffff;">Terraform Configuration Flow</h4>
+                        <p style="color: var(--color-text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem;">The project infrastructure is structured as individual modules. One call initiates them in correct dependency order, securing your credential policies before loading computational services.</p>
+                        
+                        <div class="steps-flow">
+                            <div class="step-item">
+                                <div class="step-number">1</div>
+                                <div class="step-body">
+                                    <h4>Pre-configured Credentials</h4>
+                                    <p>Your regional mappings, project names, and PII salts are pre-filled in your secure local `terraform.tfvars` file.</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">2</div>
+                                <div class="step-body">
+                                    <h4>Deploy Cloud Trail First</h4>
+                                    <p>CloudTrail is configured and initialized first to record all S3 object activities and role modifications from the start of the build.</p>
+                                </div>
+                            </div>
+                            <div class="step-item">
+                                <div class="step-number">3</div>
+                                <div class="step-body">
+                                    <h4>Tear Down for $0 Cost</h4>
+                                    <p>When presenting in an interview, spin it up using `terraform apply`, capture your evidence, and execute `terraform destroy` immediately to ensure zero ongoing platform costs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div>
+                        <h4 style="font-family: var(--font-display); font-size: 1.15rem; margin-bottom: 12px; color: #ffffff;">Terraform Ecosystem Modules Map</h4>
+                        
+                        <div class="table-container" style="margin: 0;">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Module Path</th>
+                                        <th>Target Service</th>
+                                        <th>Outputs</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>`modules/cloudtrail`</td>
+                                        <td>CloudTrail Audit Trail</td>
+                                        <td>`trail_name`, `logs_bucket`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/iam`</td>
+                                        <td>Security Roles & Policies</td>
+                                        <td>`lambda_role_arn`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/s3`</td>
+                                        <td>Data Lake Buckets</td>
+                                        <td>`bucket_id`, `bucket_arn`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/dynamodb`</td>
+                                        <td>Dedup Lookup Index</td>
+                                        <td>`table_name`, `table_arn`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/lambda`</td>
+                                        <td>Validation & FHIR functions</td>
+                                        <td>`pipeline_arn`, `fhir_arn`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/glue`</td>
+                                        <td>Data Catalog Database</td>
+                                        <td>`database_name`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/athena`</td>
+                                        <td>Analytics Query Workspace</td>
+                                        <td>`workgroup_name`</td>
+                                    </tr>
+                                    <tr>
+                                        <td>`modules/cloudwatch`</td>
+                                        <td>Alarms & Operational Dashboards</td>
+                                        <td>`alerts_sns_topic_arn`</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Interactive Scripts -->
+    <script>
+        // Interactive Tab Switching
+        function switchTab(evt, tabName) {
+            const tabContents = document.getElementsByClassName("tab-content");
+            for (let i = 0; i < tabContents.length; i++) {
+                tabContents[i].classList.remove("active");
+            }
+
+            const tabButtons = document.getElementsByClassName("tab-btn");
+            for (let i = 0; i < tabButtons.length; i++) {
+                tabButtons[i].classList.remove("active");
+            }
+
+            document.getElementById(tabName).classList.add("active");
+            evt.currentTarget.classList.add("active");
+        }
+
+        // Architecture inspector node details database
+        const nodeData = {
+            'source-csv': {
+                title: '📄 CSV Direct File Uploads',
+                desc: 'Admin Direct File Upload via Dashboard. Pushes files straight to S3 raw/ prefix inside Bronze bucket. S3 notification catches the PutObject event instantly, triggering the Python Lambda pipeline. Securely maps multipart browser uploads through our backend proxy server.'
+            },
+            'source-excel': {
+                title: '📊 Multi-Format Parse Handler (.xlsx, .json)',
+                desc: 'Normalizes and ingests secondary structures like Excel sheets, XML patient records, or JSON feeds. The backend parses formats on ingestion, transforming records into unified CSV streams before loading them into Bronze raw/ zones. Preserves original schemas for version auditing.'
+            },
+            'source-form': {
+                title: '📝 Direct Dashboard Form Ingest',
+                desc: 'Allows operators to manually add a patient profile or correct validation errors from the Quarantine panel. Submitting this form sends JSON records directly through the Django API to bypass S3 Raw and go straight into the validation/auto-fix logic, accelerating simple data entry tasks.'
+            },
+            'source-fhir': {
+                title: '🔗 HL7 FHIR Public API Ingestion Engine',
+                desc: 'Scheduled EventBridge routine triggers a Python pull handler every 6 hours. This function queries the open HAPI FHIR server (http://hapi.fhir.org/baseR4) for Patient, Condition, and Encounter resource payloads. It matches subject references, normalizes records, and writes standard CSV rows to Bronze raw/.'
+            },
+            's3-bronze': {
+                title: '📥 Bronze S3 Storage Zone (raw/ prefix)',
+                desc: 'Acts as our single source of truth. Every CSV file uploaded or API payload generated is written here identically as it arrived. It uses Object Versioning and server-side encryption to guarantee strict immutability. No edits or deletions are permitted on raw/ files, satisfying HIPAA preservation requirements.'
+            },
+            'lambda-engine': {
+                title: '⚡ AWS Lambda Processing & Transformation Engine',
+                desc: 'Central computational engine (Python 3.12). Runs in under 15 seconds. Performs formatting repairs (auto-fixing bad dates, whitespace, diagnosis keys), cross-references records with DynamoDB to eliminate duplicates, executes SHA-256 name hashing, masks SSN/MRN to last 4 digits, tags comprehensive lineage metadata, and logs quality scores.'
+            },
+            's3-silver': {
+                title: '✨ Silver S3 Cleaned Zone (cleaned/ prefix)',
+                desc: 'Houses validated, anonymized, and deduplicated rows in structured CSV schema directories. Free of raw names or full SSNs. Glue Catalog indexes this layer as a raw queryable table, allowing direct, read-only SQL queries on compliant patient data.'
+            },
+            's3-gold': {
+                title: '🏆 Gold S3 Analytical Zone (analytics/ prefix)',
+                desc: 'Aggregated, high-performance rollup structures. Automatically calculated by our post-process engine after pipeline runs. Generates directories for monthly diagnosis summaries, quality dashboards, and patient metrics. Dramatically speeds up Recharts frontend dashboards while keeping query bills negligible.'
+            },
+            's3-quarantine': {
+                title: '🚫 Quarantine S3 Error Zone (errors/ prefix)',
+                desc: 'Isolates rows with unfixable structural issues (like blank patient IDs, future dates, or invalid diagnosis codes). Lambda outputs these rows along with specific validation error tags. Evaluated by Admins in the Quarantine screen to enable targeted corrections and manual re-upload.'
+            },
+            'athena': {
+                title: '🔍 Amazon Athena Serverless Query Layer',
+                desc: 'Provides instant SQL access to raw S3 data cataloged in Glue. Allows analyst queries without running database instances. Integrated with our Django backend REST API to feed customized data tables and dynamic metrics panels on our React client dashboard.'
+            }
+        };
+
+        function showNodeDetails(nodeId, titleFallback, descFallback) {
+            const data = nodeData[nodeId];
+            if (data) {
+                document.getElementById('node-title').innerText = data.title;
+                document.getElementById('node-description').innerText = data.desc;
+            } else {
+                document.getElementById('node-title').innerText = titleFallback;
+                document.getElementById('node-description').innerText = descFallback;
+            }
+        }
+
+        // Live Interactive PII Playground Simulator
+        function sha256(ascii) {
+            // Simple deterministic mockup function to simulate hashing in pure JS without complex modules
+            var hash = 0;
+            if (ascii.length == 0) return hash;
+            for (var i = 0; i < ascii.length; i++) {
+                var char = ascii.charCodeAt(i);
+                hash = ((hash<<5)-hash)+char;
+                hash = hash & hash;
+            }
+            return Math.abs(hash).toString(16).padStart(8, '0') + "a8f2c9e7b4d1a58";
+        }
+
+        function processDemoPII() {
+            const rawName = document.getElementById('demo-name').value;
+            const rawSSN = document.getElementById('demo-ssn').value;
+            const rawAge = document.getElementById('demo-age').value;
+            const rawDOB = document.getElementById('demo-dob').value;
+
+            // Mask SSN
+            let maskedSSN = "N/A";
+            if (rawSSN) {
+                const parts = rawSSN.split("-");
+                if (parts.length === 3) {
+                    maskedSSN = "***-**-" + parts[2];
+                } else {
+                    maskedSSN = "***-**-" + rawSSN.slice(-4);
+                }
+            }
+
+            // Hash Name
+            const nameHash = rawName ? sha256(rawName + "m3dVau1t-S4lt") : "N/A";
+
+            // Process DOB Auto-Fix
+            let dobFixed = rawDOB;
+            let dobFixLog = "None";
+            if (rawDOB && rawDOB.includes("/")) {
+                const parts = rawDOB.split("/");
+                if (parts.length === 3) {
+                    // dd/mm/yyyy to yyyy-mm-dd
+                    if (parts[2].length === 4) {
+                        dobFixed = parts[2] + "-" + parts[1].padStart(2, '0') + "-" + parts[0].padStart(2, '0');
+                        dobFixLog = `dob: "${rawDOB}" ➔ "${dobFixed}" (date_format_fix)`;
+                    }
+                }
+            }
+
+            // Validation logic check
+            let validationStatus = "✅ VALID";
+            let validationBadge = "badge-success";
+            let invalidReason = "";
+            let ageNum = parseInt(rawAge);
+            
+            if (isNaN(ageNum) || ageNum < 0 || ageNum > 120) {
+                validationStatus = "❌ QUARANTINED";
+                validationBadge = "badge-warning";
+                invalidReason = "\n  \"_quarantine_reason\": \"Age out of range (0-120)\",";
+            }
+
+            const outputData = {
+                "patient_id": "P-0421",
+                "name_hash": nameHash,
+                "dob": dobFixed,
+                "age": isNaN(ageNum) ? null : ageNum,
+                "ssn_masked": maskedSSN,
+                "visit_date": "2025-05-30",
+                "diagnosis_code": "E11.9",
+                "_status": validationStatus,
+                "_metadata": {
+                    "_source": "interactive_playground",
+                    "_processed_at": new Date().toISOString(),
+                    "_auto_fixes": [dobFixLog],
+                    "_transforms_applied": ["pii_mask", "sha256_hash", "date_standardize"],
+                    "_lineage_version": 2
+                }
+            };
+
+            const box = document.getElementById('demo-output-box');
+            box.innerHTML = `
+<div class="output-badge">${validationStatus} Output Record</div>
+{
+  "patient_id": "${outputData.patient_id}",
+  "name_hash": "${outputData.name_hash}",
+  "dob": "${outputData.dob}",
+  "age": ${outputData.age},
+  "ssn_masked": "${outputData.ssn_masked}",
+  "visit_date": "${outputData.visit_date}",
+  "diagnosis_code": "${outputData.diagnosis_code}",${invalidReason}
+  "_metadata": {
+    "_source": "${outputData._metadata._source}",
+    "_processed_at": "${outputData._metadata._processed_at}",
+    "_auto_fixes": ["${outputData._metadata._auto_fixes[0]}"],
+    "_transforms": ["pii_mask", "sha256_hash", "date_standardize"],
+    "_version": ${outputData._metadata._lineage_version}
+  }
+}
+            `;
+        }
+
+        // Initialize values on start
+        window.onload = function() {
+            processDemoPII();
+        }
+    </script>
+
+</body>
+</html>

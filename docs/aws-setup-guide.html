@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedVault — AWS Infrastructure Setup Guide</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+  :root {
+    --bg-deep: #080e1d;
+    --bg-surface: #0f1525;
+    --bg-card: #151b2b;
+    --bg-elevated: #1c2337;
+    --bg-hover: #242a3a;
+    --primary: #4fdbc8;
+    --primary-dim: rgba(79, 219, 200, 0.12);
+    --primary-glow: rgba(79, 219, 200, 0.25);
+    --secondary: #14b8a6;
+    --accent-warm: #f38764;
+    --accent-peach: #ffb59e;
+    --warning: #f59e0b;
+    --warning-dim: rgba(245, 158, 11, 0.12);
+    --danger: #ef4444;
+    --danger-dim: rgba(239, 68, 68, 0.1);
+    --success: #10b981;
+    --success-dim: rgba(16, 185, 129, 0.12);
+    --info: #3b82f6;
+    --info-dim: rgba(59, 130, 246, 0.12);
+    --text-primary: #e8ecf4;
+    --text-secondary: #a0aec0;
+    --text-muted: #64748b;
+    --border: rgba(255,255,255,0.06);
+    --border-accent: rgba(79, 219, 200, 0.2);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── Cover Page ── */
+  .cover {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 80px 40px;
+    position: relative;
+    overflow: hidden;
+    page-break-after: always;
+  }
+
+  .cover::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+    filter: blur(100px);
+    opacity: 0.4;
+  }
+
+  .cover::after {
+    content: '';
+    position: absolute;
+    bottom: -150px; left: -150px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(243, 135, 100, 0.15) 0%, transparent 70%);
+    filter: blur(80px);
+  }
+
+  .cover-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--primary-dim);
+    color: var(--primary);
+    padding: 8px 20px;
+    border-radius: 100px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-badge::before {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: pulse-dot 2s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  .cover h1 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover h1 .gradient-text {
+    background: linear-gradient(135deg, var(--primary), var(--accent-peach));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .cover-subtitle {
+    font-size: 20px;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin-bottom: 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-meta {
+    display: flex;
+    gap: 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cover-meta-item {
+    text-align: center;
+  }
+
+  .cover-meta-item .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .cover-meta-item .value {
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-top: 4px;
+  }
+
+  .cover-arch {
+    margin-top: 60px;
+    padding: 32px 40px;
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+    max-width: 700px;
+    width: 100%;
+  }
+
+  .cover-arch h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .cover-arch pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--primary);
+    line-height: 1.8;
+    white-space: pre;
+  }
+
+  /* ── TOC ── */
+  .toc-page {
+    padding: 80px 60px;
+    page-break-after: always;
+  }
+
+  .toc-page h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .toc-divider {
+    width: 60px;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), transparent);
+    margin: 16px 0 40px;
+    border-radius: 2px;
+  }
+
+  .toc-list {
+    list-style: none;
+    counter-reset: toc;
+  }
+
+  .toc-list li {
+    counter-increment: toc;
+    display: flex;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .toc-list li:hover {
+    padding-left: 8px;
+    border-bottom-color: var(--border-accent);
+  }
+
+  .toc-num {
+    font-family: 'Manrope', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--primary);
+    width: 40px;
+    flex-shrink: 0;
+  }
+
+  .toc-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    flex: 1;
+  }
+
+  .toc-desc {
+    font-size: 13px;
+    color: var(--text-muted);
+    max-width: 300px;
+    text-align: right;
+  }
+
+  /* ── Section Pages ── */
+  .section {
+    padding: 60px;
+    page-break-before: always;
+  }
+
+  .section-header {
+    margin-bottom: 48px;
+  }
+
+  .section-number {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--primary);
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .section h2 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 38px;
+    font-weight: 800;
+    line-height: 1.15;
+    margin-bottom: 12px;
+  }
+
+  .section-intro {
+    font-size: 16px;
+    color: var(--text-secondary);
+    max-width: 700px;
+    line-height: 1.7;
+  }
+
+  /* ── Step Cards ── */
+  .step {
+    background: var(--bg-card);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 32px;
+    margin-bottom: 24px;
+    position: relative;
+    transition: border-color 0.3s;
+    page-break-inside: avoid;
+  }
+
+  .step:hover {
+    border-color: var(--border-accent);
+  }
+
+  .step-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .step-num {
+    width: 36px;
+    height: 36px;
+    background: var(--primary-dim);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-family: 'Manrope', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .step-subtitle {
+    font-size: 13px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .step-body p {
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+  }
+
+  /* ── Console Path ── */
+  .console-path {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elevated);
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--primary);
+    margin: 8px 0 16px;
+    border: 1px solid var(--border);
+  }
+
+  .console-path .arrow {
+    color: var(--text-muted);
+    font-size: 10px;
+  }
+
+  /* ── Field Table ── */
+  .field-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 16px 0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .field-table th {
+    background: var(--bg-elevated);
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 12px 16px;
+    text-align: left;
+  }
+
+  .field-table td {
+    padding: 11px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .field-table tr:last-child td { border-bottom: none; }
+
+  .field-table tr:nth-child(even) td {
+    background: rgba(15, 21, 37, 0.5);
+  }
+
+  .field-table .field-name {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--primary);
+    font-weight: 500;
+  }
+
+  .field-table .field-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-peach);
+  }
+
+  /* ── Alert Boxes ── */
+  .alert {
+    padding: 16px 20px;
+    border-radius: 12px;
+    margin: 16px 0;
+    font-size: 13px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    line-height: 1.6;
+    page-break-inside: avoid;
+  }
+
+  .alert-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .alert-warning {
+    background: var(--warning-dim);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    color: var(--warning);
+  }
+
+  .alert-danger {
+    background: var(--danger-dim);
+    border: 1px solid rgba(239, 68, 68, 0.15);
+    color: #fca5a5;
+  }
+
+  .alert-info {
+    background: var(--info-dim);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+  }
+
+  .alert-success {
+    background: var(--success-dim);
+    border: 1px solid rgba(16, 185, 129, 0.15);
+    color: #6ee7b7;
+  }
+
+  /* ── Code Block ── */
+  .code-block {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin: 16px 0;
+    overflow-x: auto;
+  }
+
+  .code-block-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .code-block-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .code-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    white-space: pre;
+  }
+
+  .code-block .kw { color: var(--accent-warm); }
+  .code-block .str { color: var(--success); }
+  .code-block .cm { color: var(--text-muted); font-style: italic; }
+  .code-block .fn { color: var(--primary); }
+
+  /* ── Numbered List ── */
+  .steps-list {
+    list-style: none;
+    counter-reset: steps;
+    margin: 16px 0;
+  }
+
+  .steps-list li {
+    counter-increment: steps;
+    position: relative;
+    padding: 8px 0 8px 36px;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .steps-list li::before {
+    content: counter(steps);
+    position: absolute;
+    left: 0;
+    width: 24px;
+    height: 24px;
+    background: var(--primary-dim);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Manrope', sans-serif;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  /* ── Policy Box ── */
+  .policy-box {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin: 16px 0;
+    overflow: hidden;
+  }
+
+  .policy-box-header {
+    padding: 12px 20px;
+    background: var(--bg-elevated);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--accent-warm);
+    font-weight: 600;
+  }
+
+  .policy-box pre {
+    padding: 16px 20px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    white-space: pre;
+    overflow-x: auto;
+  }
+
+  /* ── Checklist ── */
+  .checklist {
+    list-style: none;
+    margin: 16px 0;
+  }
+
+  .checklist li {
+    padding: 10px 0 10px 32px;
+    position: relative;
+    font-size: 14px;
+    color: var(--text-secondary);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .checklist li:last-child { border-bottom: none; }
+
+  .checklist li::before {
+    content: '☐';
+    position: absolute;
+    left: 0;
+    font-size: 16px;
+    color: var(--primary);
+  }
+
+  /* ── Flow Diagram ── */
+  .flow-diagram {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin: 24px 0;
+    text-align: center;
+  }
+
+  .flow-diagram pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--primary);
+    line-height: 1.8;
+    display: inline-block;
+    text-align: left;
+  }
+
+  .flow-diagram h4 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  /* ── Service Grid ── */
+  .service-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .service-card {
+    background: var(--bg-elevated);
+    border-radius: 12px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    transition: all 0.3s;
+  }
+
+  .service-card:hover {
+    border-color: var(--border-accent);
+    transform: translateY(-2px);
+  }
+
+  .service-card .service-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+  }
+
+  .service-card h4 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .service-card p {
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+  }
+
+  /* ── Subsection ── */
+  .subsection {
+    margin-top: 40px;
+  }
+
+  .subsection h3 {
+    font-family: 'Manrope', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .subsection h3 .icon { font-size: 22px; }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-muted);
+    font-size: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 60px;
+  }
+
+  .page-footer .brand {
+    font-family: 'Manrope', sans-serif;
+    font-weight: 800;
+    color: var(--primary);
+  }
+
+  /* ── Tag ── */
+  .tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag-aws { background: var(--warning-dim); color: var(--warning); }
+  .tag-security { background: var(--danger-dim); color: #fca5a5; }
+  .tag-required { background: var(--primary-dim); color: var(--primary); }
+
+  strong { color: var(--text-primary); }
+
+  /* Print Specifics */
+  @media print {
+    body { background: var(--bg-deep) !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .step { break-inside: avoid; }
+    .section { break-before: page; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ COVER PAGE ═══════════════ -->
+<div class="cover">
+  <div class="cover-badge"><span></span> AWS Infrastructure Guide</div>
+  <h1>
+    <span class="gradient-text">AWS Console</span><br>
+    Setup Guide
+  </h1>
+  <p class="cover-subtitle">
+    Step-by-step AWS Management Console walkthrough for deploying the MedVault Healthcare Data Compliance & Analytics Platform. No CLI required.
+  </p>
+  <div class="cover-meta">
+    <div class="cover-meta-item">
+      <div class="label">Platform</div>
+      <div class="value">MedVault v1.0</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Region</div>
+      <div class="value">ap-south-1</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Services</div>
+      <div class="value">8 AWS Services</div>
+    </div>
+    <div class="cover-meta-item">
+      <div class="label">Est. Time</div>
+      <div class="value">~90 minutes</div>
+    </div>
+  </div>
+  <div class="cover-arch">
+    <h3>Target Architecture</h3>
+    <pre>
+  CSV Upload ──→ S3 (raw/) ──→ Lambda Trigger
+                                     │
+                          Validate + Anonymize
+                           ↙              ↘
+                    S3 (curated/)    S3 (quarantine/)
+                         │
+                   Glue Catalog ──→ Athena SQL
+                         │
+                    CloudWatch ──→ Alerts
+                         │
+                    CloudTrail ──→ Audit Log</pre>
+  </div>
+</div>
+
+<!-- ═══════════════ TABLE OF CONTENTS ═══════════════ -->
+<div class="toc-page">
+  <h2>Table of Contents</h2>
+  <div class="toc-divider"></div>
+  <ol class="toc-list">
+    <li>
+      <span class="toc-num">01</span>
+      <span class="toc-title">IAM — Roles & Policies</span>
+      <span class="toc-desc">Lambda execution role, analyst & admin policies</span>
+    </li>
+    <li>
+      <span class="toc-num">02</span>
+      <span class="toc-title">S3 — Data Lake Bucket</span>
+      <span class="toc-desc">Versioned bucket with raw/curated/quarantine prefixes</span>
+    </li>
+    <li>
+      <span class="toc-num">03</span>
+      <span class="toc-title">Lambda — Validation Pipeline</span>
+      <span class="toc-desc">Serverless CSV processor with S3 trigger</span>
+    </li>
+    <li>
+      <span class="toc-num">04</span>
+      <span class="toc-title">S3 Event Notification</span>
+      <span class="toc-desc">Auto-trigger Lambda on raw/ upload</span>
+    </li>
+    <li>
+      <span class="toc-num">05</span>
+      <span class="toc-title">AWS Glue — Data Catalog</span>
+      <span class="toc-desc">Schema registry for curated data</span>
+    </li>
+    <li>
+      <span class="toc-num">06</span>
+      <span class="toc-title">Amazon Athena — SQL Analytics</span>
+      <span class="toc-desc">Serverless SQL queries on curated data</span>
+    </li>
+    <li>
+      <span class="toc-num">07</span>
+      <span class="toc-title">CloudTrail — Audit Logging</span>
+      <span class="toc-desc">Full access audit trail for compliance</span>
+    </li>
+    <li>
+      <span class="toc-num">08</span>
+      <span class="toc-title">CloudWatch — Monitoring & Alarms</span>
+      <span class="toc-desc">Pipeline health, error alerts, dashboards</span>
+    </li>
+    <li>
+      <span class="toc-num">09</span>
+      <span class="toc-title">End-to-End Verification</span>
+      <span class="toc-desc">Test upload, validate pipeline, confirm outputs</span>
+    </li>
+  </ol>
+</div>
+
+<!-- ═══════════════ SECTION 1: IAM ═══════════════ -->
+<div class="section" id="iam">
+  <div class="section-header">
+    <div class="section-number">Section 01</div>
+    <h2>IAM — Roles & Policies</h2>
+    <p class="section-intro">
+      Identity and Access Management is the foundation. We'll create a Lambda execution role with least-privilege access to S3 and CloudWatch, plus separate policies for Analyst and Admin personas.
+    </p>
+  </div>
+
+  <div class="alert alert-danger">
+    <span class="alert-icon">🔒</span>
+    <div><strong>Security First:</strong> Never use root account credentials. Create an IAM admin user for console operations. Enable MFA on all accounts before proceeding.</div>
+  </div>
+
+  <!-- Step 1.1 -->
+  <div class="subsection">
+    <h3><span class="icon">🛡️</span> 1A. Create Lambda Execution Role</h3>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Navigate to IAM Console</div>
+        <div class="step-subtitle">Open the IAM service dashboard</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Console Home</span>
+        <span class="arrow">›</span>
+        <span>Services</span>
+        <span class="arrow">›</span>
+        <span>IAM</span>
+      </div>
+      <ol class="steps-list">
+        <li>Log in to <strong>AWS Management Console</strong> at <code>console.aws.amazon.com</code></li>
+        <li>In the top search bar, type <strong>"IAM"</strong> and click <strong>IAM</strong> from services</li>
+        <li>Verify you are in the <strong>Global</strong> region (IAM is region-independent)</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Create a New Role</div>
+        <div class="step-subtitle">IAM → Roles → Create role</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>IAM Dashboard</span>
+        <span class="arrow">›</span>
+        <span>Roles</span>
+        <span class="arrow">›</span>
+        <span>Create role</span>
+      </div>
+      <ol class="steps-list">
+        <li>In the left sidebar, click <strong>Roles</strong></li>
+        <li>Click the <strong>Create role</strong> button (top right, orange)</li>
+        <li>Under <strong>Trusted entity type</strong>, select <strong>AWS service</strong></li>
+        <li>Under <strong>Use case</strong>, select <strong>Lambda</strong> from the dropdown</li>
+        <li>Click <strong>Next</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Attach Permission Policies</div>
+        <div class="step-subtitle">Add S3 + CloudWatch access</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Search and attach the following <strong>AWS managed policies</strong>:</p>
+      <table class="field-table">
+        <thead>
+          <tr>
+            <th>Policy Name</th>
+            <th>Purpose</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-name">AmazonS3FullAccess</td>
+            <td>Read/write to medvault S3 bucket</td>
+            <td><span class="tag tag-aws">AWS Managed</span></td>
+          </tr>
+          <tr>
+            <td class="field-name">CloudWatchLogsFullAccess</td>
+            <td>Write Lambda execution logs</td>
+            <td><span class="tag tag-aws">AWS Managed</span></td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>Production Note:</strong> For production, replace <code>AmazonS3FullAccess</code> with a custom policy scoped to only the <code>medvault-healthcare-data</code> bucket. We'll create this inline policy in step 5.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Name & Create the Role</div>
+        <div class="step-subtitle">Final configuration</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead>
+          <tr><th>Field</th><th>Value</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Role name</td>
+            <td class="field-value">medvault-lambda-execution-role</td>
+          </tr>
+          <tr>
+            <td class="field-name">Description</td>
+            <td class="field-value">Lambda role for MedVault validation pipeline — S3 read/write + CloudWatch logs</td>
+          </tr>
+          <tr>
+            <td class="field-name">Tags</td>
+            <td class="field-value">Project: medvault, Environment: dev</td>
+          </tr>
+        </tbody>
+      </table>
+      <ol class="steps-list">
+        <li>Enter the role name: <strong>medvault-lambda-execution-role</strong></li>
+        <li>Add tags: Key = <code>Project</code>, Value = <code>medvault</code></li>
+        <li>Review the trusted entities show <strong>lambda.amazonaws.com</strong></li>
+        <li>Click <strong>Create role</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Add Scoped Inline Policy (Production)</div>
+        <div class="step-subtitle">Restrict to MedVault bucket only</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>IAM</span>
+        <span class="arrow">›</span>
+        <span>Roles</span>
+        <span class="arrow">›</span>
+        <span>medvault-lambda-execution-role</span>
+        <span class="arrow">›</span>
+        <span>Add inline policy</span>
+      </div>
+      <ol class="steps-list">
+        <li>Find and click on the role <strong>medvault-lambda-execution-role</strong></li>
+        <li>Go to the <strong>Permissions</strong> tab</li>
+        <li>Click <strong>Add permissions → Create inline policy</strong></li>
+        <li>Switch to <strong>JSON</strong> editor and paste the policy below</li>
+      </ol>
+      <div class="policy-box">
+        <div class="policy-box-header">📋 MedVault-S3-Scoped-Policy.json</div>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadRawPrefix",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:ListBucket"
+      ],
+      "Resource": [
+        "arn:aws:s3:::medvault-healthcare-data",
+        "arn:aws:s3:::medvault-healthcare-data/raw/*"
+      ]
+    },
+    {
+      "Sid": "WriteCuratedAndQuarantine",
+      "Effect": "Allow",
+      "Action": [
+        "s3:PutObject",
+        "s3:PutObjectTagging"
+      ],
+      "Resource": [
+        "arn:aws:s3:::medvault-healthcare-data/curated/*",
+        "arn:aws:s3:::medvault-healthcare-data/quarantine/*"
+      ]
+    }
+  ]
+}</pre>
+      </div>
+      <ol class="steps-list">
+        <li>Click <strong>Review policy</strong></li>
+        <li>Name it: <strong>MedVault-S3-Scoped-Access</strong></li>
+        <li>Click <strong>Create policy</strong></li>
+        <li>Now <strong>remove</strong> the <code>AmazonS3FullAccess</code> managed policy (click X next to it)</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- Step 1B: Analyst & Admin Policies -->
+  <div class="subsection">
+    <h3><span class="icon">👥</span> 1B. Create User Policies</h3>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Create Analyst Policy</div>
+        <div class="step-subtitle">Read-only curated data + Athena queries</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>IAM</span>
+        <span class="arrow">›</span>
+        <span>Policies</span>
+        <span class="arrow">›</span>
+        <span>Create policy</span>
+      </div>
+      <div class="policy-box">
+        <div class="policy-box-header">📋 MedVault-Analyst-Policy.json</div>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ReadCuratedData",
+      "Effect": "Allow",
+      "Action": ["s3:GetObject", "s3:ListBucket"],
+      "Resource": [
+        "arn:aws:s3:::medvault-healthcare-data",
+        "arn:aws:s3:::medvault-healthcare-data/curated/*"
+      ]
+    },
+    {
+      "Sid": "AthenaQueryAccess",
+      "Effect": "Allow",
+      "Action": [
+        "athena:StartQueryExecution",
+        "athena:GetQueryExecution",
+        "athena:GetQueryResults"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "GlueReadAccess",
+      "Effect": "Allow",
+      "Action": [
+        "glue:GetDatabase",
+        "glue:GetTable",
+        "glue:GetPartitions"
+      ],
+      "Resource": "*"
+    }
+  ]
+}</pre>
+      </div>
+      <p>Name: <code class="field-value">MedVault-Analyst-Access</code> → Click <strong>Create policy</strong></p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">Create Admin Policy</div>
+        <div class="step-subtitle">Full system access including quarantine review</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="policy-box">
+        <div class="policy-box-header">📋 MedVault-Admin-Policy.json</div>
+<pre>{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "FullS3Access",
+      "Effect": "Allow",
+      "Action": "s3:*",
+      "Resource": [
+        "arn:aws:s3:::medvault-healthcare-data",
+        "arn:aws:s3:::medvault-healthcare-data/*"
+      ]
+    },
+    {
+      "Sid": "LambdaManagement",
+      "Effect": "Allow",
+      "Action": [
+        "lambda:InvokeFunction",
+        "lambda:GetFunction",
+        "lambda:UpdateFunctionCode"
+      ],
+      "Resource": "arn:aws:lambda:ap-south-1:*:function:medvault-*"
+    },
+    {
+      "Sid": "FullAthenaGlueAccess",
+      "Effect": "Allow",
+      "Action": ["athena:*", "glue:*"],
+      "Resource": "*"
+    },
+    {
+      "Sid": "CloudWatchRead",
+      "Effect": "Allow",
+      "Action": [
+        "cloudwatch:GetMetricData",
+        "logs:GetLogEvents",
+        "logs:FilterLogEvents"
+      ],
+      "Resource": "*"
+    }
+  ]
+}</pre>
+      </div>
+      <p>Name: <code class="field-value">MedVault-Admin-FullAccess</code> → Click <strong>Create policy</strong></p>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>IAM Complete.</strong> You now have: 1 Lambda execution role, 1 Analyst policy, 1 Admin policy. Attach policies to IAM users/groups as needed.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 2: S3 ═══════════════ -->
+<div class="section" id="s3">
+  <div class="section-header">
+    <div class="section-number">Section 02</div>
+    <h2>S3 — Data Lake Bucket</h2>
+    <p class="section-intro">
+      Amazon S3 serves as the data lake backbone. We'll create a single versioned bucket with three logical prefixes: <code>raw/</code> for uploads, <code>curated/</code> for validated data, and <code>quarantine/</code> for invalid files.
+    </p>
+  </div>
+
+  <div class="flow-diagram">
+    <h4>S3 Bucket Architecture</h4>
+    <pre>
+  medvault-healthcare-data/
+  ├── raw/              ← CSV uploads land here
+  │   └── 2026/04/26/   ← Date-partitioned
+  ├── curated/          ← Validated + anonymized
+  │   └── 2026/04/26/   ← Mirrors raw/ structure
+  ├── quarantine/       ← Invalid files + errors
+  │   └── 2026/04/26/
+  └── athena-results/   ← Query output from Athena</pre>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Navigate to S3 Console</div>
+        <div class="step-subtitle">Open the S3 service</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Console Home</span>
+        <span class="arrow">›</span>
+        <span>Services</span>
+        <span class="arrow">›</span>
+        <span>S3</span>
+      </div>
+      <ol class="steps-list">
+        <li>Search <strong>"S3"</strong> in the top bar and click the S3 service</li>
+        <li>Click the orange <strong>Create bucket</strong> button</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">General Configuration</div>
+        <div class="step-subtitle">Bucket name and region</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Bucket type</td>
+            <td class="field-value">General purpose</td>
+            <td>(default)</td>
+          </tr>
+          <tr>
+            <td class="field-name">Bucket name</td>
+            <td class="field-value">medvault-healthcare-data</td>
+            <td>Must be globally unique</td>
+          </tr>
+          <tr>
+            <td class="field-name">AWS Region</td>
+            <td class="field-value">Asia Pacific (Mumbai) ap-south-1</td>
+            <td>Match your target region</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div>If the bucket name is taken, append your account ID or a short suffix: <code>medvault-healthcare-data-123456</code></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Object Ownership & Public Access</div>
+        <div class="step-subtitle">Security settings — block all public access</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Object Ownership</td>
+            <td class="field-value">ACLs disabled (recommended)</td>
+          </tr>
+          <tr>
+            <td class="field-name">Block all public access</td>
+            <td class="field-value">✅ Checked (all 4 boxes ON)</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔒</span>
+        <div><strong>CRITICAL — HIPAA Compliance:</strong> ALL 4 public access checkboxes MUST be checked. Healthcare data must never be publicly accessible. This is non-negotiable.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Bucket Versioning</div>
+        <div class="step-subtitle">Enable for audit trail</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Bucket Versioning</td>
+            <td class="field-value">✅ Enable</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Versioning ensures every upload and overwrite is preserved. Critical for audit compliance — no data loss is possible.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Encryption & Tags</div>
+        <div class="step-subtitle">Server-side encryption at rest</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Default encryption</td>
+            <td class="field-value">Server-side encryption with Amazon S3 managed keys (SSE-S3)</td>
+          </tr>
+          <tr>
+            <td class="field-name">Bucket Key</td>
+            <td class="field-value">✅ Enable</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Create bucket</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">6</div>
+      <div>
+        <div class="step-title">Create Folder Prefixes</div>
+        <div class="step-subtitle">Set up the data lake structure</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>S3</span>
+        <span class="arrow">›</span>
+        <span>medvault-healthcare-data</span>
+        <span class="arrow">›</span>
+        <span>Create folder</span>
+      </div>
+      <p>Open the bucket and create these 4 folders one by one:</p>
+      <table class="field-table">
+        <thead><tr><th>Folder Name</th><th>Purpose</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">raw/</td>
+            <td>Incoming CSV uploads (triggers Lambda)</td>
+          </tr>
+          <tr>
+            <td class="field-name">curated/</td>
+            <td>Validated & anonymized patient data</td>
+          </tr>
+          <tr>
+            <td class="field-name">quarantine/</td>
+            <td>Invalid files with error metadata</td>
+          </tr>
+          <tr>
+            <td class="field-name">athena-results/</td>
+            <td>Athena query output (auto-generated)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>For each: Click <strong>Create folder</strong>, enter the name, → <strong>Create folder</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">7</div>
+      <div>
+        <div class="step-title">Configure Lifecycle Rules</div>
+        <div class="step-subtitle">Auto-cleanup old quarantine data</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>medvault-healthcare-data</span>
+        <span class="arrow">›</span>
+        <span>Management</span>
+        <span class="arrow">›</span>
+        <span>Lifecycle rules</span>
+        <span class="arrow">›</span>
+        <span>Create lifecycle rule</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Rule name</td>
+            <td class="field-value">quarantine-auto-cleanup</td>
+          </tr>
+          <tr>
+            <td class="field-name">Rule scope</td>
+            <td class="field-value">Limit scope — Prefix: quarantine/</td>
+          </tr>
+          <tr>
+            <td class="field-name">Action</td>
+            <td class="field-value">Expire current versions</td>
+          </tr>
+          <tr>
+            <td class="field-name">Days after creation</td>
+            <td class="field-value">90</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Create rule</strong>. Quarantined files will auto-delete after 90 days.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>S3 Complete.</strong> Bucket: <code>medvault-healthcare-data</code> with versioning, encryption, public access blocked, and 4 prefix folders created.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 3: LAMBDA ═══════════════ -->
+<div class="section" id="lambda">
+  <div class="section-header">
+    <div class="section-number">Section 03</div>
+    <h2>Lambda — Validation Pipeline</h2>
+    <p class="section-intro">
+      The core serverless engine. This function auto-triggers on CSV uploads to <code>raw/</code>, validates each row, anonymizes PII, and routes to <code>curated/</code> or <code>quarantine/</code>.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Navigate to Lambda Console</div>
+        <div class="step-subtitle">Create function from scratch</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Console Home</span>
+        <span class="arrow">›</span>
+        <span>Lambda</span>
+        <span class="arrow">›</span>
+        <span>Create function</span>
+      </div>
+      <ol class="steps-list">
+        <li>Search <strong>"Lambda"</strong> in the search bar</li>
+        <li>Verify region is <strong>ap-south-1 (Mumbai)</strong> in the top-right dropdown</li>
+        <li>Click <strong>Create function</strong></li>
+        <li>Select <strong>Author from scratch</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Basic Information</div>
+        <div class="step-subtitle">Function name, runtime, and role</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Function name</td>
+            <td class="field-value">medvault-validate-pipeline</td>
+          </tr>
+          <tr>
+            <td class="field-name">Runtime</td>
+            <td class="field-value">Python 3.12</td>
+          </tr>
+          <tr>
+            <td class="field-name">Architecture</td>
+            <td class="field-value">x86_64</td>
+          </tr>
+          <tr>
+            <td class="field-name">Execution role</td>
+            <td class="field-value">Use an existing role</td>
+          </tr>
+          <tr>
+            <td class="field-name">Existing role</td>
+            <td class="field-value">medvault-lambda-execution-role</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Create function</strong>. Wait for it to initialize.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Configure General Settings</div>
+        <div class="step-subtitle">Memory, timeout, environment variables</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>medvault-validate-pipeline</span>
+        <span class="arrow">›</span>
+        <span>Configuration</span>
+        <span class="arrow">›</span>
+        <span>General configuration</span>
+        <span class="arrow">›</span>
+        <span>Edit</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Setting</th><th>Value</th><th>Reason</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Memory</td>
+            <td class="field-value">512 MB</td>
+            <td>CSV parsing needs adequate memory</td>
+          </tr>
+          <tr>
+            <td class="field-name">Timeout</td>
+            <td class="field-value">5 min 0 sec</td>
+            <td>Large files may take time</td>
+          </tr>
+          <tr>
+            <td class="field-name">Ephemeral storage</td>
+            <td class="field-value">512 MB (default)</td>
+            <td>Sufficient for temp file ops</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Save</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Set Environment Variables</div>
+        <div class="step-subtitle">Bucket name and hash salt</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Configuration</span>
+        <span class="arrow">›</span>
+        <span>Environment variables</span>
+        <span class="arrow">›</span>
+        <span>Edit</span>
+      </div>
+      <p>Add these key-value pairs:</p>
+      <table class="field-table">
+        <thead><tr><th>Key</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">BUCKET_NAME</td>
+            <td class="field-value">medvault-healthcare-data</td>
+          </tr>
+          <tr>
+            <td class="field-name">HASH_SALT</td>
+            <td class="field-value">medvault-platform-salt-2026</td>
+          </tr>
+          <tr>
+            <td class="field-name">ENVIRONMENT</td>
+            <td class="field-value">development</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div><strong>Security:</strong> For production, store <code>HASH_SALT</code> in AWS Secrets Manager, not as a plain-text environment variable. Enable <strong>Encryption helpers</strong> at minimum.</div>
+      </div>
+      <p>Click <strong>Save</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">5</div>
+      <div>
+        <div class="step-title">Paste the Lambda Function Code</div>
+        <div class="step-subtitle">Code tab → inline editor</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>medvault-validate-pipeline</span>
+        <span class="arrow">›</span>
+        <span>Code</span>
+        <span class="arrow">›</span>
+        <span>lambda_function.py</span>
+      </div>
+      <ol class="steps-list">
+        <li>Click the <strong>Code</strong> tab</li>
+        <li>In the inline editor, <strong>select all</strong> existing code and <strong>delete</strong> it</li>
+        <li>Paste the complete validation pipeline code from your project:<br> <code>lambda/handlers/validate_pipeline.py</code></li>
+        <li>Click <strong>Deploy</strong> (orange button)</li>
+        <li>Wait for "Successfully updated" confirmation</li>
+      </ol>
+      <div class="alert alert-info">
+        <span class="alert-icon">💡</span>
+        <div><strong>Tip:</strong> The handler must be <code>lambda_function.lambda_handler</code>. If your file is named differently, update the Handler setting under <strong>Runtime settings → Edit</strong>.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>Lambda Complete.</strong> Function <code>medvault-validate-pipeline</code> deployed with Python 3.12, 512MB RAM, 5-min timeout.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 4: S3 EVENT TRIGGER ═══════════════ -->
+<div class="section" id="s3-trigger">
+  <div class="section-header">
+    <div class="section-number">Section 04</div>
+    <h2>S3 Event Notification</h2>
+    <p class="section-intro">
+      Connect S3 to Lambda — when any <code>.csv</code> file is uploaded to the <code>raw/</code> prefix, automatically trigger the validation pipeline.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Open Lambda → Add Trigger</div>
+        <div class="step-subtitle">Configure from the Lambda side</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Lambda</span>
+        <span class="arrow">›</span>
+        <span>medvault-validate-pipeline</span>
+        <span class="arrow">›</span>
+        <span>Add trigger</span>
+      </div>
+      <ol class="steps-list">
+        <li>On the function's overview page, click <strong>+ Add trigger</strong></li>
+        <li>In the dropdown, select <strong>S3</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Configure S3 Trigger</div>
+        <div class="step-subtitle">Bucket, prefix, and event type</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Bucket</td>
+            <td class="field-value">medvault-healthcare-data</td>
+          </tr>
+          <tr>
+            <td class="field-name">Event types</td>
+            <td class="field-value">PUT (s3:ObjectCreated:Put)</td>
+          </tr>
+          <tr>
+            <td class="field-name">Prefix</td>
+            <td class="field-value">raw/</td>
+          </tr>
+          <tr>
+            <td class="field-name">Suffix</td>
+            <td class="field-value">.csv</td>
+          </tr>
+        </tbody>
+      </table>
+      <ol class="steps-list">
+        <li>Check the <strong>acknowledgment checkbox</strong> about recursive invocations</li>
+        <li>Click <strong>Add</strong></li>
+      </ol>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🔒</span>
+        <div><strong>Recursive Trigger Warning:</strong> The prefix filter (<code>raw/</code>) and suffix (<code>.csv</code>) ensure Lambda only fires on raw uploads. Since the Lambda writes to <code>curated/</code> or <code>quarantine/</code>, there is NO recursive loop. Always verify this.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>Trigger Complete.</strong> Any <code>.csv</code> uploaded to <code>s3://medvault-healthcare-data/raw/</code> will auto-invoke the Lambda function.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 5: GLUE ═══════════════ -->
+<div class="section" id="glue">
+  <div class="section-header">
+    <div class="section-number">Section 05</div>
+    <h2>AWS Glue — Data Catalog</h2>
+    <p class="section-intro">
+      AWS Glue Data Catalog acts as the schema registry. We'll create a database and table definition pointing to the curated data so Athena can run SQL queries against it.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Create Glue Database</div>
+        <div class="step-subtitle">Container for table definitions</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Console</span>
+        <span class="arrow">›</span>
+        <span>AWS Glue</span>
+        <span class="arrow">›</span>
+        <span>Databases</span>
+        <span class="arrow">›</span>
+        <span>Add database</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Database name</td>
+            <td class="field-value">medvault_db</td>
+          </tr>
+          <tr>
+            <td class="field-name">Location (optional)</td>
+            <td class="field-value">s3://medvault-healthcare-data/curated/</td>
+          </tr>
+          <tr>
+            <td class="field-name">Description</td>
+            <td class="field-value">MedVault curated healthcare data catalog</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Create database</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Create Patient Records Table</div>
+        <div class="step-subtitle">Define schema for curated data</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Glue</span>
+        <span class="arrow">›</span>
+        <span>medvault_db</span>
+        <span class="arrow">›</span>
+        <span>Tables</span>
+        <span class="arrow">›</span>
+        <span>Add table manually</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Table name</td>
+            <td class="field-value">patient_records</td>
+          </tr>
+          <tr>
+            <td class="field-name">Database</td>
+            <td class="field-value">medvault_db</td>
+          </tr>
+          <tr>
+            <td class="field-name">Data store</td>
+            <td class="field-value">S3</td>
+          </tr>
+          <tr>
+            <td class="field-name">S3 location</td>
+            <td class="field-value">s3://medvault-healthcare-data/curated/</td>
+          </tr>
+          <tr>
+            <td class="field-name">Data format</td>
+            <td class="field-value">CSV</td>
+          </tr>
+          <tr>
+            <td class="field-name">Delimiter</td>
+            <td class="field-value">Comma ( , )</td>
+          </tr>
+          <tr>
+            <td class="field-name">Skip header</td>
+            <td class="field-value">✅ Yes (first row is header)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Define Table Schema (Columns)</div>
+        <div class="step-subtitle">Match the anonymized CSV output</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Add columns one by one (click <strong>Add column</strong>):</p>
+      <table class="field-table">
+        <thead><tr><th>Column Name</th><th>Data Type</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">patient_id</td>
+            <td class="field-value">string</td>
+            <td>Primary identifier</td>
+          </tr>
+          <tr>
+            <td class="field-name">name_hash</td>
+            <td class="field-value">string</td>
+            <td>SHA-256 hashed name</td>
+          </tr>
+          <tr>
+            <td class="field-name">dob</td>
+            <td class="field-value">string</td>
+            <td>Date of birth (YYYY-MM-DD)</td>
+          </tr>
+          <tr>
+            <td class="field-name">diagnosis</td>
+            <td class="field-value">string</td>
+            <td>Diagnosis description</td>
+          </tr>
+          <tr>
+            <td class="field-name">visit_date</td>
+            <td class="field-value">string</td>
+            <td>Visit date (YYYY-MM-DD)</td>
+          </tr>
+          <tr>
+            <td class="field-name">ssn</td>
+            <td class="field-value">string</td>
+            <td>Masked — last 4 digits only</td>
+          </tr>
+          <tr>
+            <td class="field-name">mrn</td>
+            <td class="field-value">string</td>
+            <td>Masked — last 4 digits only</td>
+          </tr>
+          <tr>
+            <td class="field-name">age</td>
+            <td class="field-value">int</td>
+            <td>Patient age (0-120)</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Create table</strong>.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>Glue Complete.</strong> Database <code>medvault_db</code> with table <code>patient_records</code> pointing to curated S3 data.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 6: ATHENA ═══════════════ -->
+<div class="section" id="athena">
+  <div class="section-header">
+    <div class="section-number">Section 06</div>
+    <h2>Amazon Athena — SQL Analytics</h2>
+    <p class="section-intro">
+      Athena provides serverless SQL queries directly against S3 data. Connect it to the Glue catalog and start querying curated patient records immediately.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Set Query Result Location</div>
+        <div class="step-subtitle">First-time Athena setup</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Athena</span>
+        <span class="arrow">›</span>
+        <span>Settings</span>
+        <span class="arrow">›</span>
+        <span>Manage</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Query result location</td>
+            <td class="field-value">s3://medvault-healthcare-data/athena-results/</td>
+          </tr>
+          <tr>
+            <td class="field-name">Encrypt query results</td>
+            <td class="field-value">✅ SSE-S3</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Save</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Select Data Source & Database</div>
+        <div class="step-subtitle">Point to Glue catalog</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Athena</span>
+        <span class="arrow">›</span>
+        <span>Query editor</span>
+      </div>
+      <ol class="steps-list">
+        <li>In the left panel, <strong>Data source</strong> = <strong>AwsDataCatalog</strong></li>
+        <li><strong>Database</strong> = <strong>medvault_db</strong></li>
+        <li>You should see <code>patient_records</code> table listed</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Test Queries</div>
+        <div class="step-subtitle">Verify data is queryable</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Paste and run these test queries in the query editor:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">SQL</span></div>
+<pre><span class="cm">-- Preview first 10 records</span>
+<span class="kw">SELECT</span> * <span class="kw">FROM</span> <span class="fn">medvault_db.patient_records</span>
+<span class="kw">LIMIT</span> <span class="str">10</span>;
+
+<span class="cm">-- Diagnosis distribution</span>
+<span class="kw">SELECT</span> diagnosis, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> count
+<span class="kw">FROM</span> <span class="fn">medvault_db.patient_records</span>
+<span class="kw">GROUP BY</span> diagnosis
+<span class="kw">ORDER BY</span> count <span class="kw">DESC</span>;
+
+<span class="cm">-- Age demographics</span>
+<span class="kw">SELECT</span>
+  <span class="kw">CASE</span>
+    <span class="kw">WHEN</span> age <span class="kw">BETWEEN</span> <span class="str">0</span> <span class="kw">AND</span> <span class="str">17</span> <span class="kw">THEN</span> <span class="str">'0-17'</span>
+    <span class="kw">WHEN</span> age <span class="kw">BETWEEN</span> <span class="str">18</span> <span class="kw">AND</span> <span class="str">35</span> <span class="kw">THEN</span> <span class="str">'18-35'</span>
+    <span class="kw">WHEN</span> age <span class="kw">BETWEEN</span> <span class="str">36</span> <span class="kw">AND</span> <span class="str">55</span> <span class="kw">THEN</span> <span class="str">'36-55'</span>
+    <span class="kw">ELSE</span> <span class="str">'56+'</span>
+  <span class="kw">END AS</span> age_group,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> count
+<span class="kw">FROM</span> <span class="fn">medvault_db.patient_records</span>
+<span class="kw">GROUP BY</span> <span class="str">1</span>;</pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>Athena Complete.</strong> SQL analytics are ready on curated data. No servers to manage.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 7: CLOUDTRAIL ═══════════════ -->
+<div class="section" id="cloudtrail">
+  <div class="section-header">
+    <div class="section-number">Section 07</div>
+    <h2>CloudTrail — Audit Logging</h2>
+    <p class="section-intro">
+      CloudTrail provides a complete audit trail of all API calls. Required for healthcare compliance — logs who accessed what data, when, and from where.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Create a Trail</div>
+        <div class="step-subtitle">Log all S3 data events</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>Console</span>
+        <span class="arrow">›</span>
+        <span>CloudTrail</span>
+        <span class="arrow">›</span>
+        <span>Trails</span>
+        <span class="arrow">›</span>
+        <span>Create trail</span>
+      </div>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Trail name</td>
+            <td class="field-value">medvault-audit-trail</td>
+          </tr>
+          <tr>
+            <td class="field-name">Storage location</td>
+            <td class="field-value">Create new S3 bucket</td>
+          </tr>
+          <tr>
+            <td class="field-name">Trail log bucket name</td>
+            <td class="field-value">medvault-cloudtrail-logs</td>
+          </tr>
+          <tr>
+            <td class="field-name">Log file SSE-KMS encryption</td>
+            <td class="field-value">✅ Enabled (SSE-S3)</td>
+          </tr>
+          <tr>
+            <td class="field-name">Log file validation</td>
+            <td class="field-value">✅ Enabled</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Next</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Choose Log Events</div>
+        <div class="step-subtitle">Enable S3 data events</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <table class="field-table">
+        <thead><tr><th>Setting</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Event type</td>
+            <td class="field-value">✅ Management events + ✅ Data events</td>
+          </tr>
+          <tr>
+            <td class="field-name">Data event source</td>
+            <td class="field-value">S3</td>
+          </tr>
+          <tr>
+            <td class="field-name">S3 bucket</td>
+            <td class="field-value">medvault-healthcare-data (all objects)</td>
+          </tr>
+          <tr>
+            <td class="field-name">API activity</td>
+            <td class="field-value">✅ Read + ✅ Write</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Click <strong>Next</strong> → Review → <strong>Create trail</strong>.</p>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    <span class="alert-icon">💡</span>
+    <div><strong>Cost Note:</strong> S3 data events cost $0.10 per 100,000 events. For high-volume use, consider filtering to specific prefixes or using S3 server access logging as a lower-cost alternative.</div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>CloudTrail Complete.</strong> All S3 data access is now audited. Who uploaded, who downloaded, who accessed quarantine — all logged.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 8: CLOUDWATCH ═══════════════ -->
+<div class="section" id="cloudwatch">
+  <div class="section-header">
+    <div class="section-number">Section 08</div>
+    <h2>CloudWatch — Monitoring & Alarms</h2>
+    <p class="section-intro">
+      Set up monitoring for pipeline health — Lambda errors, invocation count, and quarantine rate alerts. Create a dashboard for real-time visibility.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Create Error Alarm</div>
+        <div class="step-subtitle">Alert when Lambda errors exceed threshold</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>CloudWatch</span>
+        <span class="arrow">›</span>
+        <span>Alarms</span>
+        <span class="arrow">›</span>
+        <span>Create alarm</span>
+      </div>
+      <ol class="steps-list">
+        <li>Click <strong>Select metric</strong></li>
+        <li>Navigate: <strong>Lambda → By Function Name</strong></li>
+        <li>Find <code>medvault-validate-pipeline</code> → select <strong>Errors</strong></li>
+        <li>Click <strong>Select metric</strong></li>
+      </ol>
+      <table class="field-table">
+        <thead><tr><th>Field</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="field-name">Statistic</td>
+            <td class="field-value">Sum</td>
+          </tr>
+          <tr>
+            <td class="field-name">Period</td>
+            <td class="field-value">5 minutes</td>
+          </tr>
+          <tr>
+            <td class="field-name">Threshold type</td>
+            <td class="field-value">Static</td>
+          </tr>
+          <tr>
+            <td class="field-name">Condition</td>
+            <td class="field-value">Greater than 3</td>
+          </tr>
+          <tr>
+            <td class="field-name">Alarm name</td>
+            <td class="field-value">medvault-pipeline-errors</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>Configure an <strong>SNS topic</strong> to receive email notifications → Click <strong>Create alarm</strong>.</p>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Create Monitoring Dashboard</div>
+        <div class="step-subtitle">Visual health at a glance</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>CloudWatch</span>
+        <span class="arrow">›</span>
+        <span>Dashboards</span>
+        <span class="arrow">›</span>
+        <span>Create dashboard</span>
+      </div>
+      <ol class="steps-list">
+        <li>Name: <strong>MedVault-Pipeline-Health</strong></li>
+        <li>Add widget → <strong>Line graph</strong> → Lambda Invocations (medvault-validate-pipeline)</li>
+        <li>Add widget → <strong>Number</strong> → Lambda Errors</li>
+        <li>Add widget → <strong>Number</strong> → Lambda Duration (Average)</li>
+        <li>Add widget → <strong>Line graph</strong> → S3 NumberOfObjects (per prefix)</li>
+        <li>Click <strong>Save dashboard</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">✅</span>
+    <div><strong>CloudWatch Complete.</strong> Error alarms active, monitoring dashboard created.</div>
+  </div>
+</div>
+
+<!-- ═══════════════ SECTION 9: VERIFICATION ═══════════════ -->
+<div class="section" id="verify">
+  <div class="section-header">
+    <div class="section-number">Section 09</div>
+    <h2>End-to-End Verification</h2>
+    <p class="section-intro">
+      Test the complete pipeline — upload a CSV, verify Lambda fires, check curated output, and confirm cloud watch logs.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">1</div>
+      <div>
+        <div class="step-title">Upload Test CSV</div>
+        <div class="step-subtitle">S3 → raw/ prefix</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <p>Create a file called <code>test_patients.csv</code> with this content:</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">CSV</span></div>
+<pre>patient_id,name,dob,diagnosis,visit_date,ssn,mrn,age
+P001,John Doe,1990-05-15,Hypertension,2026-04-20,123-45-6789,MRN12345,36
+P002,Jane Smith,1985-11-20,Diabetes T2,2026-04-21,987-65-4321,MRN67890,41
+P003,Bob Wilson,1972-03-08,Asthma,2026-04-22,456-78-9012,MRN11111,54</pre>
+      </div>
+      <ol class="steps-list">
+        <li>Go to <strong>S3 → medvault-healthcare-data → raw/</strong></li>
+        <li>Click <strong>Upload → Add files</strong> → select <code>test_patients.csv</code></li>
+        <li>Click <strong>Upload</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">2</div>
+      <div>
+        <div class="step-title">Verify Lambda Executed</div>
+        <div class="step-subtitle">Check CloudWatch Logs</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <div class="console-path">
+        <span>CloudWatch</span>
+        <span class="arrow">›</span>
+        <span>Log groups</span>
+        <span class="arrow">›</span>
+        <span>/aws/lambda/medvault-validate-pipeline</span>
+      </div>
+      <ol class="steps-list">
+        <li>Wait <strong>10-15 seconds</strong> after uploading</li>
+        <li>Open <strong>CloudWatch → Log groups</strong></li>
+        <li>Find <code>/aws/lambda/medvault-validate-pipeline</code></li>
+        <li>Click the latest log stream</li>
+        <li>Look for: <code>"Completed: 3 valid, 0 errors"</code></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">3</div>
+      <div>
+        <div class="step-title">Verify Curated Output</div>
+        <div class="step-subtitle">Check anonymized data in curated/</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol class="steps-list">
+        <li>Go to <strong>S3 → medvault-healthcare-data → curated/</strong></li>
+        <li>You should see <code>test_patients.csv</code> (or date-partitioned path)</li>
+        <li>Download and open — verify:
+          <br>• <code>name</code> column is replaced by <code>name_hash</code> (16-char hex)
+          <br>• SSN shows <code>***-**-6789</code>
+          <br>• MRN shows <code>****2345</code>
+          <br>• All other fields preserved
+        </li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">4</div>
+      <div>
+        <div class="step-title">Verify Athena Queries Work</div>
+        <div class="step-subtitle">Run SQL against curated data</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ol class="steps-list">
+        <li>Go to <strong>Athena → Query editor</strong></li>
+        <li>Select database: <strong>medvault_db</strong></li>
+        <li>Run: <code>SELECT * FROM patient_records LIMIT 10;</code></li>
+        <li>Verify 3 rows appear with anonymized PII</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="subsection">
+    <h3><span class="icon">📋</span> Final Verification Checklist</h3>
+  </div>
+
+  <div class="step">
+    <div class="step-header">
+      <div class="step-num">✓</div>
+      <div>
+        <div class="step-title">Complete Setup Checklist</div>
+      </div>
+    </div>
+    <div class="step-body">
+      <ul class="checklist">
+        <li>IAM role <code>medvault-lambda-execution-role</code> exists with scoped S3 policy</li>
+        <li>IAM policies <code>MedVault-Analyst-Access</code> and <code>MedVault-Admin-FullAccess</code> created</li>
+        <li>S3 bucket <code>medvault-healthcare-data</code> with versioning ON, public access BLOCKED</li>
+        <li>S3 folders: <code>raw/</code>, <code>curated/</code>, <code>quarantine/</code>, <code>athena-results/</code></li>
+        <li>Lifecycle rule: quarantine auto-deletes after 90 days</li>
+        <li>Lambda function <code>medvault-validate-pipeline</code> deployed (Python 3.12, 512MB, 5-min timeout)</li>
+        <li>S3 event trigger: <code>raw/*.csv</code> → Lambda</li>
+        <li>Glue database <code>medvault_db</code> with <code>patient_records</code> table</li>
+        <li>Athena query results location configured</li>
+        <li>CloudTrail trail <code>medvault-audit-trail</code> logging S3 data events</li>
+        <li>CloudWatch alarm <code>medvault-pipeline-errors</code> (threshold > 3)</li>
+        <li>CloudWatch dashboard <code>MedVault-Pipeline-Health</code> created</li>
+        <li>Test CSV uploaded → validated → curated output confirmed</li>
+        <li>Athena query returns anonymized data</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="alert alert-success">
+    <span class="alert-icon">🎉</span>
+    <div><strong>Infrastructure Complete!</strong> Your MedVault AWS platform is fully configured. All 8 services are connected and verified end-to-end.</div>
+  </div>
+
+  <div class="service-grid" style="margin-top: 32px;">
+    <div class="service-card">
+      <div class="service-icon">🛡️</div>
+      <h4>IAM</h4>
+      <p>1 Lambda role + 2 user policies with least-privilege access</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🗄️</div>
+      <h4>S3 Data Lake</h4>
+      <p>Versioned, encrypted, 4 prefix partitions with lifecycle</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">⚡</div>
+      <h4>Lambda</h4>
+      <p>Serverless CSV validation + PII anonymization pipeline</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔗</div>
+      <h4>S3 Events</h4>
+      <p>Auto-trigger on raw/*.csv uploads</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📊</div>
+      <h4>Glue Catalog</h4>
+      <p>Schema registry for curated patient data</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">🔍</div>
+      <h4>Athena</h4>
+      <p>Serverless SQL analytics on S3 data</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📝</div>
+      <h4>CloudTrail</h4>
+      <p>Full audit logging for compliance</p>
+    </div>
+    <div class="service-card">
+      <div class="service-icon">📈</div>
+      <h4>CloudWatch</h4>
+      <p>Alarms, dashboards, operational visibility</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<div class="page-footer">
+  <p><span class="brand">MedVault</span> — Healthcare Data Compliance & Analytics Platform</p>
+  <p style="margin-top: 8px;">AWS Console Setup Guide v1.0 · April 2026 · Confidential</p>
+</div>
+
+</body>
+</html>

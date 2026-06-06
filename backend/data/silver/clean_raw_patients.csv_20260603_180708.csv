@@ -1,0 +1,4 @@
+patient_id,patient_name,name_hash,dob,diagnosis,visit_date,ssn_masked,mrn_masked,ssn,mrn,age,_source_file,_processed_at,_pipeline_run_id,_transforms_applied,_auto_fixes,_version,_source
+P-301,John Doe,bf398d655debea62f30cc80ea1859ea195212da60b09079daf9db6c85d18b231,1990-05-14,E119,2026-05-10,*******6789,***9876,123-45-6789,MRN9876,36,raw_patients.csv,2026-06-03 18:07:08,run_20260603180708,"hash,mask",2,1,clinical_portal
+P-302,Jane Smith,d992d2ee6381e2a233f60887d5eaf0a5afcc7e5c30f7b1fec613a42812946bc0,1985-11-22,I10,2026-05-12,*****4321,***4321,987654321,MRN4321,41,raw_patients.csv,2026-06-03 18:07:08,run_20260603180708,"hash,mask",1,1,clinical_portal
+P-303,Robert Miller,cb36eacc9a89cb182a075aeb8af54a0a266eeb61a866e47475c5e9306655f111,1978-12-04,J45909,2026-05-14,,,,,48,raw_patients.csv,2026-06-03 18:07:08,run_20260603180708,"hash,mask",2,1,clinical_portal

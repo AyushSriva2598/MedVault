@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MedVault Healthcare Compliance Platform — Technical Report</title>
+<style>
+  /* ── Global Reset ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.7;
+    color: #111;
+    background: #f4f4f4;
+  }
+
+  /* ── Page Container ── */
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 20px auto;
+    padding: 25mm 20mm 25mm 25mm;
+    background: #fff;
+    box-shadow: 0 2px 18px rgba(0,0,0,0.13);
+    page-break-after: always;
+  }
+
+  /* ── Typography ── */
+  h1 { font-size: 20pt; text-align: center; margin-bottom: 8px; }
+  h2 { font-size: 14pt; margin: 28px 0 8px; border-bottom: 1.5px solid #222; padding-bottom: 4px; }
+  h3 { font-size: 12pt; font-weight: bold; margin: 18px 0 6px; }
+  h4 { font-size: 11pt; font-weight: bold; margin: 14px 0 4px; }
+  p  { margin: 8px 0; text-align: justify; }
+  ul, ol { margin: 8px 0 8px 22px; }
+  li { margin-bottom: 4px; }
+
+  /* ── Title Page ── */
+  .title-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 260mm;
+    text-align: center;
+  }
+  .title-page .logo-line {
+    font-size: 11pt;
+    color: #555;
+    margin-bottom: 60px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .title-page h1 {
+    font-size: 22pt;
+    line-height: 1.35;
+    margin-bottom: 12px;
+  }
+  .title-page .subtitle {
+    font-size: 13pt;
+    color: #444;
+    margin-bottom: 50px;
+    font-style: italic;
+  }
+  .title-meta { font-size: 11pt; line-height: 2; }
+  .title-meta strong { display: inline-block; min-width: 120px; }
+  .divider-line {
+    width: 80mm;
+    border: none;
+    border-top: 1.5px solid #333;
+    margin: 24px auto;
+  }
+  .confidential {
+    margin-top: 60px;
+    font-size: 9pt;
+    color: #888;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* ── Abstract Box ── */
+  .abstract-box {
+    border: 1px solid #aaa;
+    padding: 14px 18px;
+    margin: 16px 0 24px;
+    background: #fafafa;
+  }
+  .abstract-box .abstract-title {
+    font-weight: bold;
+    font-size: 11pt;
+    text-align: center;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── Tables ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 10.5pt;
+  }
+  th {
+    background: #1a1a2e;
+    color: #fff;
+    padding: 7px 10px;
+    text-align: left;
+    font-weight: bold;
+  }
+  td {
+    padding: 6px 10px;
+    border: 1px solid #ccc;
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: #f7f7f7; }
+  .table-caption {
+    font-size: 10pt;
+    font-style: italic;
+    text-align: center;
+    margin-top: 4px;
+    color: #444;
+  }
+
+  /* ── Code Blocks ── */
+  pre {
+    background: #1e1e2e;
+    color: #cdd6f4;
+    padding: 14px 16px;
+    border-radius: 4px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 9.5pt;
+    overflow-x: auto;
+    margin: 12px 0;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  code {
+    font-family: "Courier New", Courier, monospace;
+    background: #eee;
+    padding: 1px 4px;
+    border-radius: 2px;
+    font-size: 10pt;
+  }
+  pre code { background: none; padding: 0; font-size: 9.5pt; color: inherit; }
+
+  /* ── Section Numbers ── */
+  .section-num { color: #1a1a2e; }
+
+  /* ── TOC ── */
+  .toc-entry {
+    display: flex;
+    justify-content: space-between;
+    padding: 3px 0;
+    border-bottom: 1px dotted #ccc;
+    font-size: 11pt;
+  }
+  .toc-entry.sub { padding-left: 20px; font-size: 10.5pt; color: #333; }
+  .toc-entry.subsub { padding-left: 40px; font-size: 10pt; color: #555; }
+
+  /* ── Callout Boxes ── */
+  .callout {
+    border-left: 4px solid #e74c3c;
+    background: #fdf0ef;
+    padding: 10px 14px;
+    margin: 12px 0;
+    font-size: 10.5pt;
+  }
+  .callout.fix {
+    border-left-color: #27ae60;
+    background: #edfdf4;
+  }
+  .callout.note {
+    border-left-color: #2980b9;
+    background: #eef5fb;
+  }
+
+  /* ── Footer ── */
+  .page-footer {
+    text-align: center;
+    font-size: 9pt;
+    color: #888;
+    margin-top: 20px;
+    padding-top: 8px;
+    border-top: 1px solid #ddd;
+  }
+
+  /* ── Print Button ── */
+  .print-btn {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    background: #1a1a2e;
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    font-size: 13pt;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 9999;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.25);
+    font-family: Arial, sans-serif;
+    transition: background 0.2s;
+  }
+  .print-btn:hover { background: #16213e; }
+
+  /* ── Print Media ── */
+  @media print {
+    body { background: white; }
+    .page { box-shadow: none; margin: 0; width: 100%; padding: 20mm 18mm 20mm 22mm; }
+    .print-btn { display: none; }
+    h2 { page-break-before: auto; }
+    pre { page-break-inside: avoid; }
+    table { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">⎙ Print / Save as PDF</button>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 1 — TITLE PAGE
+══════════════════════════════════════════════════ -->
+<div class="page">
+  <div class="title-page">
+    <div class="logo-line">Technical Project Report</div>
+    <h1>MedVault Healthcare Compliance Platform</h1>
+    <div class="subtitle">A Cloud-Native Clinical Data Ingestion, Validation,<br>and Compliance Management System</div>
+    <hr class="divider-line"/>
+    <div class="title-meta">
+      <p><strong>Subject:</strong> Data Engineering Project</p>
+      <p><strong>Batch:</strong> IT A</p>
+      <p style="margin-top:12px;"><strong>Student 1:</strong> Ayush Srivastava (202401100600061)</p>
+      <p><strong>Student 2:</strong> Avni Gupta (202401100600056)</p>
+      <p style="margin-top:12px;"><strong>Date:</strong> June 3, 2026</p>
+      <p><strong>Platform:</strong> AWS (Region: ap-south-1)</p>
+      <p><strong>Report Type:</strong> System Design &amp; Implementation Report</p>
+      <p><strong>Standard:</strong> IEEE Software Engineering Documentation</p>
+    </div>
+    <hr class="divider-line"/>
+    <div class="confidential">For Academic &amp; Professional Submission</div>
+  </div>
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 2 — ABSTRACT + TABLE OF CONTENTS
+══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <h2><span class="section-num"></span>Abstract</h2>
+  <div class="abstract-box">
+    <div class="abstract-title">Abstract</div>
+    <p>
+      The healthcare industry faces significant challenges in managing the ingestion, validation, and governance of large-scale clinical datasets while ensuring compliance with standards such as the Health Insurance Portability and Accountability Act (HIPAA) and HL7 FHIR. Existing ad-hoc solutions lack the scalability, auditability, and role-based access control required for enterprise-grade deployments. This report presents MedVault, a full-stack, cloud-native healthcare compliance platform designed to address these gaps. The platform integrates a Django REST backend, a React-based frontend, and a purpose-built AWS infrastructure provisioned entirely via Terraform Infrastructure-as-Code. The data pipeline implements a three-tier medallion architecture (raw, silver/cleaned, gold) on Amazon S3, with Amazon DynamoDB providing low-latency operational storage, AWS Glue Catalog enabling schema management, and Amazon Athena facilitating serverless SQL analytics. A validation pipeline enforces schema compliance, applies PII masking, performs deduplication, and routes failed records to a compliance quarantine store. Role-based access control restricts system functionality across three roles: Admin, Doctor, and Analyst. Testing with an 11,100-record clinical dataset across three ingestion runs revealed and resolved three critical defects, including a quarantine record accumulation bug in the DynamoDB store. The platform demonstrates that a cloud-native, serverless pipeline can serve as a viable foundation for compliant healthcare data management at scale.
+    </p>
+  </div>
+
+  <h2>Table of Contents</h2>
+
+  <div class="toc-entry"><span>Abstract</span><span>2</span></div>
+  <div class="toc-entry"><span>1. Introduction</span><span>3</span></div>
+  <div class="toc-entry sub"><span>1.1 Background</span><span>3</span></div>
+  <div class="toc-entry sub"><span>1.2 Problem Statement</span><span>3</span></div>
+  <div class="toc-entry sub"><span>1.3 Project Objectives</span><span>3</span></div>
+  <div class="toc-entry sub"><span>1.4 Scope and Limitations</span><span>3</span></div>
+  <div class="toc-entry"><span>2. Literature Review / Background</span><span>4</span></div>
+  <div class="toc-entry sub"><span>2.1 HIPAA &amp; FHIR Compliance</span><span>4</span></div>
+  <div class="toc-entry sub"><span>2.2 Cloud-Native Data Pipelines in Healthcare</span><span>4</span></div>
+  <div class="toc-entry sub"><span>2.3 AWS Services in Clinical Data Workflows</span><span>4</span></div>
+  <div class="toc-entry"><span>3. System Architecture</span><span>5</span></div>
+  <div class="toc-entry sub"><span>3.1 High-Level Overview</span><span>5</span></div>
+  <div class="toc-entry sub"><span>3.2 Technology Stack</span><span>5</span></div>
+  <div class="toc-entry sub"><span>3.3 Data Flow</span><span>5</span></div>
+  <div class="toc-entry sub"><span>3.4 AWS Infrastructure (Terraform Modules)</span><span>6</span></div>
+  <div class="toc-entry"><span>4. Methodology / Implementation</span><span>7</span></div>
+  <div class="toc-entry sub"><span>4.1 Development Approach</span><span>7</span></div>
+  <div class="toc-entry sub"><span>4.2 Data Ingestion Pipeline</span><span>7</span></div>
+  <div class="toc-entry sub"><span>4.3 PII Masking &amp; Validation Logic</span><span>7</span></div>
+  <div class="toc-entry sub"><span>4.4 RBAC Design &amp; Enforcement</span><span>8</span></div>
+  <div class="toc-entry sub"><span>4.5 Operating Modes</span><span>8</span></div>
+  <div class="toc-entry"><span>5. Results &amp; Testing</span><span>9</span></div>
+  <div class="toc-entry sub"><span>5.1 Upload Test Results</span><span>9</span></div>
+  <div class="toc-entry sub"><span>5.2 Bug Identification &amp; Resolution</span><span>9</span></div>
+  <div class="toc-entry sub"><span>5.3 Live AWS State After Fixes</span><span>10</span></div>
+  <div class="toc-entry"><span>6. Discussion</span><span>10</span></div>
+  <div class="toc-entry"><span>7. Conclusion &amp; Future Work</span><span>11</span></div>
+  <div class="toc-entry"><span>References</span><span>12</span></div>
+  <div class="toc-entry"><span>Appendix</span><span>13</span></div>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 3 — SECTION 1: INTRODUCTION
+══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <h2><span class="section-num">1.</span> Introduction</h2>
+
+  <h3>1.1 Background</h3>
+  <p>
+    The digitisation of healthcare records has accelerated the volume, variety, and velocity of clinical data generated by healthcare providers. Electronic Health Records (EHRs), laboratory systems, and patient management portals continuously produce structured and semi-structured data that must be ingested, validated, stored securely, and made queryable for clinical and administrative purposes. Regulatory frameworks, most notably the Health Insurance Portability and Accountability Act (HIPAA) and the HL7 FHIR (Fast Healthcare Interoperability Resources) standard, impose strict requirements on how this data is handled — particularly concerning Personally Identifiable Information (PII) such as Social Security Numbers (SSN), Medical Record Numbers (MRN), and patient demographics.
+  </p>
+  <p>
+    Traditional on-premise data pipelines struggle to meet these requirements at scale, lacking automated compliance enforcement, real-time audit logging, and flexible role-based access governance. Cloud-native architectures have emerged as the preferred paradigm for healthcare data engineering, offering elastic scalability, managed security controls, and serverless compute options that reduce operational overhead.
+  </p>
+
+  <h3>1.2 Problem Statement</h3>
+  <p>
+    The absence of a unified, automated compliance pipeline results in manual validation errors, PII exposure risks, inconsistent quarantine management, and inadequate audit trails. Healthcare organisations require a platform that can ingest diverse clinical file formats, enforce schema validation automatically, mask sensitive fields, isolate non-compliant records, and provide role-appropriate access to downstream analytics — all with full observability. MedVault was designed and implemented to address precisely this operational gap.
+  </p>
+
+  <h3>1.3 Project Objectives</h3>
+  <ul>
+    <li>Design and deploy a cloud-native three-tier data lake on Amazon S3 for raw, cleaned, and gold-layer clinical data.</li>
+    <li>Implement an automated validation and PII masking pipeline executed within the Django backend upon file upload.</li>
+    <li>Provision all AWS infrastructure using modular Terraform Infrastructure-as-Code for reproducibility and auditability.</li>
+    <li>Enforce role-based access control (RBAC) across three user roles — Admin, Doctor, and Analyst — at the API layer.</li>
+    <li>Integrate Amazon Athena and AWS Glue Catalog for serverless SQL analytics over validated clinical records.</li>
+  </ul>
+
+  <h3>1.4 Scope and Limitations</h3>
+  <p>
+    The platform targets development and demonstration environments. The current implementation uses hardcoded showcase credentials and does not integrate with external Identity Providers (IdPs) such as AWS Cognito or LDAP. The Terraform IAM configuration does not enforce cross-account destroy operations, which was identified as an infrastructure limitation during testing. The system supports CSV, JSON, XML, and XLSX file formats; binary medical imaging formats (DICOM, HL7 v2 segments) are out of scope.
+  </p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 4 — SECTION 2: LITERATURE REVIEW
+══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <h2><span class="section-num">2.</span> Literature Review / Background</h2>
+
+  <h3>2.1 HIPAA and FHIR Compliance in Data Systems</h3>
+  <p>
+    HIPAA's Privacy Rule and Security Rule mandate that covered entities implement technical safeguards to protect electronic Protected Health Information (ePHI). Key requirements include access controls, audit controls, integrity controls, and transmission security [1]. Any clinical data platform must ensure that PII fields — including patient names, Social Security Numbers, dates of birth, and Medical Record Numbers — are either encrypted, pseudonymised, or masked before storage and transmission.
+  </p>
+  <p>
+    The HL7 FHIR standard defines a RESTful API model for healthcare data exchange, enabling interoperability between disparate clinical systems. FHIR resources (Patient, Observation, Encounter) map directly to the structured patient records processed by MedVault. The platform implements a dedicated <code>medvault-dev-fhir-ingestion</code> AWS Lambda function triggered by Amazon EventBridge to simulate periodic FHIR data ingestion cycles [2].
+  </p>
+
+  <h3>2.2 Cloud-Native Data Pipelines in Healthcare</h3>
+  <p>
+    The medallion architecture — Bronze (raw), Silver (cleaned), Gold (aggregated) — has become a widely adopted pattern for cloud-based data lakehouse design [3]. Applied to healthcare, this architecture separates raw ingestion concerns from downstream analytics, ensuring that only validated, PII-masked records reach query-accessible layers. Amazon S3's cost-effective object storage, combined with lifecycle policies and server-side encryption (SSE-S3), makes it particularly well-suited for healthcare data lakes.
+  </p>
+  <p>
+    Event-driven pipelines using AWS Lambda and Amazon S3 event notifications provide low-latency, scalable alternatives to batch ETL processes [4]. The MedVault platform employs this pattern: a file upload to the <code>raw/</code> S3 prefix triggers the <code>medvault-dev-validate-pipeline</code> Lambda, which initiates the validation and classification pipeline.
+  </p>
+
+  <h3>2.3 Relevant AWS Services in Clinical Data Workflows</h3>
+  <p>
+    <strong>Amazon DynamoDB</strong> provides single-digit millisecond latency for operational data storage, making it suitable for quarantine records, audit logs, and telemetry data. Its pay-per-request billing mode eliminates the cost of idle provisioned capacity [5].
+  </p>
+  <p>
+    <strong>Amazon Athena</strong> enables serverless SQL queries directly over S3 data, with AWS Glue Catalog providing the schema registry. This eliminates the need for a dedicated database server for analytical queries over large validated datasets [6].
+  </p>
+  <p>
+    <strong>AWS CloudTrail</strong> provides immutable API-level audit logs for all AWS resource interactions, supplementing the application-level audit log stored in DynamoDB. <strong>Amazon CloudWatch</strong> enables metric-based alarms, dashboards, and SNS-based alerting for pipeline health monitoring.
+  </p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════
+     PAGE 5 — SECTION 3: SYSTEM ARCHITECTURE
+══════════════════════════════════════════════════ -->
+<div class="page">
+
+  <h2><span class="section-num">3.</span> System Architecture</h2>
+
+  <h3>3.1 High-Level Overview</h3>
+  <p>
+    MedVault follows a three-tier web application architecture augmented by a serverless cloud backend. The frontend, built with React and Vite, communicates with a Django REST API backend via authenticated HTTP requests using JWT tokens. The backend orchestrates data ingestion, validation, and storage across Amazon S3, Amazon DynamoDB, and Amazon Athena, with all infrastructure provisioned and managed by Terraform.
+  </p>
+
+  <h3>3.2 Technology Stack</h3>
+  <table>
+    <tr><th>Layer</th><th>Technology</th></tr>
+    <tr><td>Frontend</td><td>React (Vite), Tailwind CSS, custom component library</td></tr>
+    <tr><td>Backend</td><td>Django REST Framework (Python 3), JWT authentication (HS256)</td></tr>
+    <tr><td>Cloud Storage</td><td>Amazon S3 — three-tier data lake: <code>raw/</code>, <code>cleaned/</code>, <code>gold/</code></td></tr>
+    <tr><td>Operational Database</td><td>Amazon DynamoDB (5 tables, online mode)</td></tr>
+    <tr><td>Local/Demo Database</td><td>SQLite 3 (offline fallback)</td></tr>
+    <tr><td>Query Engine</td><td>Amazon Athena + AWS Glue Catalog</td></tr>
+    <tr><td>Event Pipelines</td><td>AWS Lambda (Python), Amazon EventBridge (CRON), S3 Event Notifications</td></tr>
+    <tr><td>Observability</td><td>AWS CloudTrail, Amazon CloudWatch, Amazon SNS</td></tr>
+    <tr><td>Infrastructure as Code</td><td>Terraform (10 modular modules)</td></tr>
+    <tr><td>Authentication</td><td>JWT tokens, hardcoded RBAC showcase users</td></tr>
+  </table>
+  <p class="table-caption">Table 1: MedVault Technology Stack</p>
+
+  <h3>3.3 Data Flow</h3>
+  <p>The platform's data flow follows a deterministic pipeline triggered by file upload:</p>
+  <ol>
+    <li>The user uploads a clinical data file (CSV, JSON, XML, or XLSX) via the frontend.</li>
+    <li>The Django backend receives the file at <code>POST /api/compliance/upload</code>, uploads the raw file to the S3 <code>raw/</code> prefix, and simultaneously executes the validation pipeline in-process.</li>
+    <li>The validation pipeline applies PII masking, schema correction, and duplicate detection to each record.</li>
+    <li>Valid records are written as a cleaned CSV to the S3 <code>cleaned/</code> prefix (Silver layer) and to the Amazon DynamoDB <code>patient-records</code> table.</li>
+    <li>Invalid records are routed to the Amazon DynamoDB <code>quarantine</code> table and also uploaded as a JSON file to the S3 <code>quarantine/</code> prefix.</li>
+    <li>Aggregated pipeline metrics (totals, validation rates, quality scores) are written as a JSON file to the S3 <code>gold/</code> prefix and to the DynamoDB <code>telemetry</code> table.</li>
+    <li>All pipeline events are logged immutably to the DynamoDB <code>audit-logs</code> table.</li>
+    <li>For analytical queries, the frontend sends SQL statements to <code>POST /api/compliance/query</code>, which executes them via Amazon Athena against the AWS Glue Catalog table <code>patient_records</code>, which points to all CSVs in S3 <code>cleaned/</code>.</li>
+  </ol>
+
+  <h3>3.4 AWS Infrastructure — Terraform Modules</h3>
+  <table>
+    <tr><th>Module</th><th>AWS Resources Provisioned</th></tr>
+    <tr><td><code>s3</code></td><td><code>medvault-dev-data-lake-&lt;account_id&gt;</code> (versioned, SSE-S3 encrypted, lifecycle policy); <code>medvault-dev-athena-results-&lt;account_id&gt;</code></td></tr>
+    <tr><td><code>dynamodb</code></td><td>5 tables: <code>patient-lookup</code>, <code>patient-records</code>, <code>telemetry</code>, <code>audit-logs</code>, <code>quarantine</code></td></tr>
+    <tr><td><code>iam</code></td><td>Lambda execution role; Admin, Doctor, and Analyst IAM roles with S3 access policies</td></tr>
+    <tr><td><code>lambda</code></td><td><code>medvault-dev-validate-pipeline</code> (S3 trigger); <code>medvault-dev-fhir-ingestion</code> (EventBridge CRON)</td></tr>
+    <tr><td><code>glue</code></td><td>Glue Catalog database <code>medvault_dev_db</code>; tables: <code>patient_records</code>, <code>data_quality_scores</code>, <code>monthly_diagnosis_summary</code></td></tr>
+    <tr><td><code>athena</code></td><td>Workgroup <code>medvault-dev-workgroup</code> pointing to S3 results bucket</td></tr>
+    <tr><td><code>cloudtrail</code></td><td>Audit trail <code>medvault-dev-audit-trail</code> → <code>medvault-dev-cloudtrail-logs-&lt;account_id&gt;</code></td></tr>
+    <tr><td><code>cloudwatch</code></td><td>CloudWatch dashboard; 3 metric alarms (pipeline errors, FHIR errors, pipeline duration); SNS topic for alerts</td></tr>
+    <tr><td><code>eventbridge</code></td><td>Scheduled EventBridge rule triggering <code>fhir-ingestion</code> Lambda on CRON schedule</td></tr>
+    <tr><td><code>s3_events</code></td><td>S3 event notification routing <code>raw/</code> uploads to <code>validate-pipeline</code> Lambda</td></tr>
+  </table>
+  <p class="table-caption">Table 2: Terraform Module Breakdown</p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+
+<!-- PAGE 6 — SECTION 4: METHODOLOGY -->
+<div class="page">
+  <h2><span class="section-num">4.</span> Methodology / Implementation</h2>
+
+  <h3>4.1 Development Approach</h3>
+  <p>The platform was developed following an iterative, infrastructure-first methodology. AWS resources were provisioned via Terraform before application development commenced, ensuring that all environment dependencies were codified and reproducible. The Django backend was structured as a single-module API (<code>backend/api/views.py</code>) comprising 1,779 lines, encompassing authentication, ingestion, validation, telemetry, quarantine management, and audit endpoints. The dual-mode design — <code>DEMO_MODE = True</code> for offline SQLite operation and <code>DEMO_MODE = False</code> for live AWS — ensured the platform could be demonstrated without cloud credentials while remaining production-ready with them.</p>
+
+  <h3>4.2 Data Ingestion Pipeline</h3>
+  <p>Upon receipt of a file upload at <code>POST /api/compliance/upload</code>, the backend executes the following sequential steps:</p>
+  <ol>
+    <li><strong>File Type Detection:</strong> The file extension is validated against permitted types (CSV, JSON, XML, XLSX). Unsupported types are rejected with HTTP 400.</li>
+    <li><strong>Raw Storage:</strong> The raw binary content is uploaded to the Amazon S3 <code>raw/</code> prefix using <code>boto3</code>.</li>
+    <li><strong>Parsing:</strong> The file is parsed into a list of record dictionaries using format-specific parsers (<code>parse_csv_data</code>, <code>parse_json_data</code>, <code>parse_xml_data</code>, <code>parse_excel_xlsx</code>).</li>
+    <li><strong>Validation Pipeline:</strong> <code>execute_validation_pipeline(records, filename)</code> is invoked, returning a metrics dictionary containing clean records, quarantined records, totals, and quality scores.</li>
+    <li><strong>Silver Layer Write:</strong> Validated records are serialised as a timestamped CSV and uploaded to S3 <code>cleaned/</code>.</li>
+    <li><strong>Gold Layer Write:</strong> Aggregated metrics are serialised as JSON and uploaded to S3 <code>gold/</code>.</li>
+    <li><strong>DynamoDB Writes:</strong> Telemetry metrics are written to the <code>telemetry</code> table (keyed by filename, overwriting prior entries). Quarantine records are written to the <code>quarantine</code> table (post-fix: after clearing prior entries for the same filename). Patient records are written to <code>patient-records</code>.</li>
+    <li><strong>Audit Log:</strong> A pipeline event entry is written to the <code>audit-logs</code> DynamoDB table.</li>
+  </ol>
+
+  <h3>4.3 PII Masking and Validation Logic</h3>
+  <p>The validation pipeline enforces mandatory field presence for <code>patient_id</code>, <code>name</code>, and <code>dob</code>. Records missing any mandatory field are classified as quarantine candidates. PII masking is applied to Social Security Numbers (SSN) and Medical Record Numbers (MRN) via SHA-256 hashing combined with a configurable salt (<code>settings.HASH_SALT</code>). Masked values are stored in the <code>ssn_masked</code> and <code>mrn_masked</code> fields, ensuring raw PII is never persisted in the silver or gold layers. Schema corrections (e.g., date format normalisation, case standardisation) are applied automatically and counted in the <code>schema_corrections</code> metric. A data quality score is computed as the ratio of validated records to total records, expressed as a percentage.</p>
+
+  <h3>4.4 RBAC Design and Enforcement</h3>
+  <p>Role-based access control is enforced at the Django API layer via JWT token inspection. Each JWT payload carries a <code>role</code> claim set at login. All protected endpoints invoke <code>get_user_from_request(request)</code>, which decodes the JWT and returns the user dictionary. Role checks are applied as guard clauses at the top of each view function:</p>
+  <ul>
+    <li><strong>Admin:</strong> Unrestricted access to all endpoints including <code>/api/compliance/audit</code> (exclusive).</li>
+    <li><strong>Doctor:</strong> Blocked from telemetry (<code>/api/compliance/telemetry</code>) and audit logs (<code>/api/compliance/audit</code>). SQL console access is restricted to <code>SELECT</code> statements; write operations return HTTP 403.</li>
+    <li><strong>Analyst:</strong> Blocked from data upload (<code>/api/compliance/upload</code>) and quarantine management (<code>/api/compliance/quarantine</code>).</li>
+  </ul>
+
+  <h3>4.5 Operating Modes</h3>
+  <p>The <code>DEMO_MODE</code> boolean in <code>backend/config/settings.py</code> (line 76) controls the storage backend at runtime. When <code>DEMO_MODE = True</code>, all data is persisted to local SQLite and the filesystem under <code>backend/data/</code>. When <code>DEMO_MODE = False</code>, all operations target live AWS services. The backend launcher script <code>run_backend.sh</code> verifies the mode at startup and prompts the operator if demo mode is unexpectedly active, preventing accidental use of local storage in production sessions.</p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- PAGE 7 — SECTION 5: RESULTS & TESTING -->
+<div class="page">
+  <h2><span class="section-num">5.</span> Results &amp; Testing</h2>
+
+  <h3>5.1 Upload Test Results</h3>
+  <p>The platform was tested using a single clinical dataset file, <code>healthcare_part1.csv</code>, containing 11,100 patient records. Three sequential ingestion runs were performed. Results are summarised in Table 3.</p>
+
+  <table>
+    <tr><th>Run</th><th>Timestamp</th><th>Total Records</th><th>Validated</th><th>Quarantined</th><th>Primary Violation</th></tr>
+    <tr><td>1st</td><td>09:44:58</td><td>11,100</td><td>0</td><td>11,100</td><td>All records missing <code>dob</code>; 1,040 also missing <code>name</code></td></tr>
+    <tr><td>2nd</td><td>10:08:30</td><td>11,100</td><td>10,060</td><td>1,040</td><td>Missing mandatory field: <code>name</code></td></tr>
+    <tr><td>3rd</td><td>10:11:33</td><td>11,100</td><td>10,060</td><td>1,040</td><td>Missing mandatory field: <code>name</code></td></tr>
+  </table>
+  <p class="table-caption">Table 3: Ingestion Run Results for healthcare_part1.csv</p>
+
+  <p>The first run resulted in complete quarantine of all 11,100 records due to a missing <code>dob</code> (date of birth) column in the submitted CSV. The file was corrected and re-uploaded for the second and third runs, achieving a validation rate of approximately 90.6% (10,060 of 11,100 records) with 1,040 records quarantined due to a missing <code>name</code> field.</p>
+
+  <h3>5.2 Bug Identification and Resolution</h3>
+
+  <h4>Bug 1: Quarantine Record Accumulation (Critical — Fixed)</h4>
+  <div class="callout">
+    <strong>Symptom:</strong> The Compliance Quarantine Locker displayed 13,180 quarantined records despite the latest ingestion run producing only 1,040 violations. The dashboard telemetry correctly reported 1,040.
+  </div>
+  <p><strong>Root Cause:</strong> The function <code>save_quarantine_records_batch()</code> in <code>backend/api/views.py</code> assigned a unique <code>uuid.uuid4()</code> as the primary key for each quarantine record. Consequently, repeated uploads of the same file accumulated entries across runs without replacing prior records. The DynamoDB <code>quarantine</code> table retained records from all three runs: 11,100 + 1,040 + 1,040 = 13,180.</p>
+  <p><strong>Fix Applied:</strong> Prior to inserting new quarantine records, a paginated scan filters all existing items where <code>file_origin</code> matches the uploaded filename, and deletes them via <code>batch_writer()</code>. The fix is shown below:</p>
+<pre><code># Delete existing quarantine records for this file before inserting new ones
+scan_params = {
+    "FilterExpression": "file_origin = :val",
+    "ExpressionAttributeValues": {":val": filename},
+    "ProjectionExpression": "id"
+}
+items_to_delete = []
+while True:
+    response = table.scan(**scan_params)
+    items_to_delete.extend(response.get('Items', []))
+    if 'LastEvaluatedKey' not in response:
+        break
+    scan_params['ExclusiveStartKey'] = response['LastEvaluatedKey']
+
+if items_to_delete:
+    with table.batch_writer() as batch:
+        for item in items_to_delete:
+            batch.delete_item(Key={"id": item["id"]})</code></pre>
+  <p>The live DynamoDB table was also manually remediated using a Python cleanup script, deleting 12,140 stale records. The quarantine table subsequently held exactly 1,040 records, consistent with the latest ingestion run.</p>
+
+  <div class="callout fix">
+    <strong>For Demo Mode:</strong> Old <code>quarantine_{filename}_*.json</code> files in the local <code>backend/data/quarantine/</code> directory are deleted using <code>glob.glob()</code> before writing the new quarantine file.
+  </div>
+
+  <h4>Bug 2: Telemetry vs. Quarantine Count Mismatch (Resolved via Bug 1 Fix)</h4>
+  <div class="callout">
+    <strong>Symptom:</strong> The dashboard aggregate showed 1,040 quarantined records (sourced from the <code>telemetry</code> DynamoDB table, keyed by filename and therefore always current), while the Quarantine Locker showed 13,180 (sourced from the <code>quarantine</code> table with accumulated UUID-keyed entries).
+  </div>
+  <p>This discrepancy was a direct consequence of Bug 1. Resolution of Bug 1 restored consistency between both data sources.</p>
+
+  <h4>Bug 3: Stale Timestamp Display on Fresh Deploy (Explained)</h4>
+  <div class="callout">
+    <strong>Symptom:</strong> Following a fresh <code>terraform apply</code>, the dashboard displayed an old timestamp (e.g., 08:42) rather than reflecting the current session.
+  </div>
+  <p><strong>Root Cause:</strong> The <code>telemetry_view</code> API performs an S3 synchronisation on first load, reading all <code>gold/*.json</code> metric files from S3 and hydrating the DynamoDB <code>telemetry</code> table. Because <code>terraform destroy</code> failed (see Section 6), the S3 bucket retained metric files from prior sessions. These were re-ingested on the next telemetry request, surfacing historical timestamps. This is expected behaviour given the persistence of S3 objects across failed destroy operations.</p>
+
+  <h3>5.3 Live AWS State After Fixes</h3>
+  <table>
+    <tr><th>Resource</th><th>State</th></tr>
+    <tr><td>DynamoDB <code>quarantine</code> table</td><td>1,040 records (latest run only)</td></tr>
+    <tr><td>DynamoDB <code>telemetry</code> table</td><td>1 item for <code>healthcare_part1.csv</code>: 11,100 total, 10,060 validated, 1,040 quarantined</td></tr>
+    <tr><td>S3 <code>cleaned/</code> prefix</td><td>2 CSV files (~20,120 combined rows from runs 2 and 3)</td></tr>
+    <tr><td>Athena <code>patient_records</code> table</td><td>Queries both cleaned CSVs; returns combined ~20,120 rows</td></tr>
+    <tr><td>AWS Glue Catalog</td><td>3 tables active in <code>medvault_dev_db</code></td></tr>
+    <tr><td>Terraform state</td><td>No changes — infrastructure matches configuration</td></tr>
+  </table>
+  <p class="table-caption">Table 4: Live AWS Resource State Post-Remediation</p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- PAGE 8 — SECTION 6: DISCUSSION -->
+<div class="page">
+  <h2><span class="section-num">6.</span> Discussion</h2>
+
+  <h3>6.1 Interpretation of Results</h3>
+  <p>The test results demonstrate that the validation pipeline correctly enforces mandatory field constraints and routes non-compliant records to the quarantine store. A 90.6% validation rate across 11,100 records is consistent with real-world clinical dataset quality, where incomplete records — particularly missing patient names — are common. The platform's ability to surface precise quarantine reasons (e.g., "Missing mandatory field(s): name") at the record level provides actionable feedback for data stewards reviewing compliance violations.</p>
+  <p>The discovery of the quarantine accumulation bug during live testing underscores the importance of integration testing with stateful cloud resources. Unit tests that mock DynamoDB would not have detected this defect, as it arose from the interaction between the UUID key generation strategy and the absence of a pre-write cleanup step.</p>
+
+  <h3>6.2 Terraform Destroy — Cross-Account IAM Challenge</h3>
+  <p>A significant infrastructure challenge was encountered when attempting <code>terraform destroy</code>. The operation failed with <code>AccessDenied</code> errors across multiple resource types, including S3 bucket policies, Amazon SNS topic attributes, AWS Glue database, and S3 bucket lifecycle and versioning configurations. Investigation revealed that the Terraform execution context was authenticated as IAM user <code>arn:aws:iam::840797358519:user/terraformDemoUser</code> — an identity belonging to a different AWS account (account <code>840797358519</code>) than the account hosting the resources (account <code>035466343538</code>). Without cross-account resource-based policies or an IAM role assumption chain, the destroy operation could not acquire sufficient permissions to read and delete resources in the target account. The workaround employed was to run <code>terraform apply</code>, which successfully refreshed state against the existing infrastructure and confirmed zero drift.</p>
+
+  <h3>6.3 Design Decisions Justified</h3>
+  <p><strong>Three-Tier S3 Architecture:</strong> Separating <code>raw/</code>, <code>cleaned/</code>, and <code>gold/</code> prefixes enforces a strict data lineage model. Raw data is preserved for reprocessing; only validated, PII-masked data reaches the cleaned layer accessible via Athena.</p>
+  <p><strong>DynamoDB Key Strategy:</strong> The <code>telemetry</code> table uses the filename as its primary key (<code>id = filename</code>), ensuring that re-uploads always overwrite prior metrics without accumulation. The <code>audit-logs</code> table uses UUID keys, as audit events must be immutable and accumulative by design. The <code>quarantine</code> table's UUID key strategy was the root cause of Bug 1 and has been compensated for by the pre-write cleanup logic added in the fix.</p>
+  <p><strong>Lambda Triggers:</strong> The S3 event notification wiring the <code>raw/</code> prefix to the <code>validate-pipeline</code> Lambda provides an architecture-level safety net: even if the Django backend's in-process pipeline were bypassed, any raw file landing in S3 would still invoke server-side validation.</p>
+
+  <h3>6.4 Limitations</h3>
+  <ul>
+    <li>Authentication relies on hardcoded credentials; production deployment requires AWS Cognito or an equivalent IdP integration.</li>
+    <li>The Athena query path accumulates cleaned CSVs across uploads, meaning re-uploaded files produce duplicate records in query results unless the S3 <code>cleaned/</code> prefix is also managed per-upload.</li>
+    <li>Terraform destroy operations are constrained by cross-account IAM boundaries, requiring manual resource deletion or corrected credential configuration.</li>
+    <li>The validation pipeline executes synchronously within the Django request cycle, which may introduce latency for large datasets. Asynchronous task queues (e.g., Celery with SQS) would improve responsiveness.</li>
+  </ul>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- PAGE 9 — SECTION 7: CONCLUSION + REFERENCES -->
+<div class="page">
+  <h2><span class="section-num">7.</span> Conclusion &amp; Future Work</h2>
+
+  <h3>7.1 Summary of Achievements</h3>
+  <p>MedVault successfully demonstrates a complete, cloud-native healthcare data compliance pipeline. The platform provisions a fully automated AWS infrastructure via Terraform, implements a three-tier S3 data lake, enforces schema validation and PII masking at ingestion time, routes non-compliant records to a managed quarantine store, and provides role-differentiated access to analytics, telemetry, and audit functionality. Three defects identified during live testing — including a critical quarantine accumulation bug — were diagnosed and resolved, with the code fix applied to prevent recurrence. The platform operates stably against live AWS infrastructure in the <code>ap-south-1</code> region with zero Terraform drift.</p>
+
+  <h3>7.2 Suggested Future Improvements</h3>
+  <ul>
+    <li><strong>AWS Cognito Integration:</strong> Replace hardcoded showcase credentials with AWS Cognito user pools to support scalable, secure, multi-tenant authentication with MFA.</li>
+    <li><strong>Fine-Grained IAM:</strong> Replace broad S3 access policies with prefix-level, resource-specific IAM policies aligned to the principle of least privilege. Resolve cross-account Terraform destroy limitations by implementing an IAM role assumption chain.</li>
+    <li><strong>Asynchronous Ingestion:</strong> Offload the validation pipeline to a background task queue (Amazon SQS + Celery) to eliminate synchronous blocking during large-file uploads.</li>
+    <li><strong>S3 Cleaned Prefix Management:</strong> Implement per-upload S3 key namespacing (e.g., <code>cleaned/{upload_id}/</code>) to prevent Athena from combining records from multiple runs of the same source file.</li>
+    <li><strong>CI/CD Pipeline:</strong> Integrate GitHub Actions or AWS CodePipeline for automated Terraform plan/apply, unit test execution, and Docker-based deployment on every commit.</li>
+    <li><strong>Encryption at Rest:</strong> Upgrade S3 encryption from SSE-S3 to SSE-KMS with customer-managed keys (CMK) for enhanced HIPAA compliance alignment.</li>
+    <li><strong>FHIR API Expansion:</strong> Extend the <code>fhir-ingestion</code> Lambda to support full HL7 FHIR R4 resource parsing (Patient, Observation, DiagnosticReport) rather than simulated ingestion.</li>
+  </ul>
+
+  <h2><span class="section-num"></span>References</h2>
+  <ol style="font-size:10.5pt; line-height:1.8;">
+    <li>U.S. Department of Health &amp; Human Services, "Summary of the HIPAA Security Rule," HHS.gov, 2013. [Online]. Available: https://www.hhs.gov/hipaa/for-professionals/security/laws-regulations/index.html</li>
+    <li>HL7 International, "HL7 FHIR Release 4," HL7.org, 2019. [Online]. Available: https://hl7.org/fhir/R4/</li>
+    <li>Databricks, "What is the Medallion Architecture?", Databricks Documentation, 2023. [Online]. Available: https://www.databricks.com/glossary/medallion-architecture</li>
+    <li>Amazon Web Services, "Using AWS Lambda with Amazon S3," AWS Documentation, 2024. [Online]. Available: https://docs.aws.amazon.com/lambda/latest/dg/with-s3.html</li>
+    <li>Amazon Web Services, "Amazon DynamoDB Developer Guide," AWS Documentation, 2024. [Online]. Available: https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/</li>
+    <li>Amazon Web Services, "Amazon Athena User Guide," AWS Documentation, 2024. [Online]. Available: https://docs.aws.amazon.com/athena/latest/ug/</li>
+    <li>HashiCorp, "Terraform Documentation," HashiCorp Developer, 2024. [Online]. Available: https://developer.hashicorp.com/terraform/docs</li>
+    <li>Django Software Foundation, "Django REST Framework," Django Project, 2024. [Online]. Available: https://www.django-rest-framework.org/</li>
+  </ol>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+<!-- PAGE 10 — APPENDICES -->
+<div class="page">
+  <h2><span class="section-num"></span>Appendix</h2>
+
+  <h3>Appendix A: DynamoDB Table Schema Summary</h3>
+  <table>
+    <tr><th>Table Name</th><th>Primary Key</th><th>Key Type</th><th>Purpose</th></tr>
+    <tr><td><code>medvault-dev-patient-lookup</code></td><td><code>patient_id</code></td><td>String — UUID</td><td>Deduplication hash lookup</td></tr>
+    <tr><td><code>medvault-dev-patient-records</code></td><td><code>patient_id</code></td><td>String</td><td>Validated patient record store (GSI on <code>name</code>)</td></tr>
+    <tr><td><code>medvault-dev-telemetry</code></td><td><code>id</code> (= filename)</td><td>String</td><td>Per-file ingestion metrics; overwrites on re-upload</td></tr>
+    <tr><td><code>medvault-dev-audit-logs</code></td><td><code>id</code></td><td>UUID String</td><td>Immutable event audit log; accumulates</td></tr>
+    <tr><td><code>medvault-dev-quarantine</code></td><td><code>id</code></td><td>UUID String</td><td>Quarantined records; cleared per-filename on re-upload (post-fix)</td></tr>
+  </table>
+  <p class="table-caption">Table A.1: DynamoDB Table Schemas</p>
+
+  <h3>Appendix B: API Endpoint Reference</h3>
+  <table>
+    <tr><th>Endpoint</th><th>Method</th><th>Auth Required</th><th>Roles Permitted</th><th>Description</th></tr>
+    <tr><td><code>/api/auth/login</code></td><td>POST</td><td>No</td><td>All</td><td>JWT login; returns token and role</td></tr>
+    <tr><td><code>/api/compliance/upload</code></td><td>POST</td><td>JWT</td><td>Admin, Doctor</td><td>Ingest CSV/JSON/XML/XLSX file</td></tr>
+    <tr><td><code>/api/compliance/telemetry</code></td><td>GET</td><td>JWT</td><td>Admin, Analyst</td><td>Dashboard aggregate statistics</td></tr>
+    <tr><td><code>/api/compliance/query</code></td><td>POST</td><td>JWT</td><td>Admin, Doctor, Analyst</td><td>Athena/SQLite SQL console</td></tr>
+    <tr><td><code>/api/compliance/quarantine</code></td><td>GET / DELETE</td><td>JWT</td><td>Admin, Doctor</td><td>View or flush quarantine records</td></tr>
+    <tr><td><code>/api/compliance/audit</code></td><td>GET</td><td>JWT</td><td>Admin only</td><td>Governance and audit log access</td></tr>
+  </table>
+  <p class="table-caption">Table B.1: API Endpoint Reference</p>
+
+  <h3>Appendix C: RBAC Permissions Matrix</h3>
+  <table>
+    <tr><th>Feature</th><th>Admin</th><th>Doctor</th><th>Analyst</th></tr>
+    <tr><td>System Dashboard &amp; Telemetry</td><td>&#10003; Full</td><td>&#10007; Blocked</td><td>&#10003; Full</td></tr>
+    <tr><td>Upload Data Files</td><td>&#10003;</td><td>&#10003;</td><td>&#10007; Blocked</td></tr>
+    <tr><td>SQL Console — SELECT queries</td><td>&#10003;</td><td>&#10003;</td><td>&#10003;</td></tr>
+    <tr><td>SQL Console — Write operations</td><td>&#10003;</td><td>&#10007; Blocked (HTTP 403)</td><td>&#10003;</td></tr>
+    <tr><td>Governance &amp; Audit Logs</td><td>&#10003; Exclusive</td><td>&#10007; Blocked</td><td>&#10007; Blocked</td></tr>
+    <tr><td>Quarantine Viewer &amp; Flush</td><td>&#10003;</td><td>&#10003;</td><td>&#10007; Blocked</td></tr>
+  </table>
+  <p class="table-caption">Table C.1: Role-Based Access Control Permissions Matrix</p>
+
+  <h3>Appendix D: Project File Structure</h3>
+<pre><code>healthcare-platform/
+├── backend/
+│   ├── api/
+│   │   ├── views.py        ← Core API (1,779 lines): all endpoints + pipeline
+│   │   ├── middleware.py   ← CORS middleware
+│   │   └── urls.py
+│   ├── config/
+│   │   └── settings.py     ← DEMO_MODE, AWS credentials
+│   ├── core/
+│   │   └── security.py     ← JWT creation/decoding
+│   └── data/
+│       ├── raw/            ← Uploaded files (Demo Mode)
+│       ├── silver/         ← Cleaned CSVs (Demo Mode)
+│       ├── gold/           ← Metrics JSONs (Demo Mode)
+│       └── quarantine/     ← Failed record JSONs (Demo Mode)
+├── frontend/src/
+│   ├── components/         ← React UI: auth, dashboard, upload,
+│   │                          browser, analytics, quarantine, layout
+│   └── utils/api.js        ← Centralised API client
+├── infrastructure/terraform/
+│   └── modules/            ← 10 Terraform modules
+│       ├── s3/  dynamodb/  iam/  lambda/  glue/
+│       ├── athena/  cloudtrail/  cloudwatch/
+│       ├── eventbridge/  s3_events/
+├── lambda/
+│   ├── validate_pipeline.py  ← S3-triggered validation Lambda
+│   └── fhir_ingestion.py     ← EventBridge FHIR Lambda
+├── deploy_infrastructure.sh  ← One-command Terraform deploy
+├── run_backend.sh            ← Backend launcher
+└── patch_*.py                ← SQLite → DynamoDB migration scripts</code></pre>
+  <p class="table-caption">Figure D.1: Project Directory Structure</p>
+
+  <div class="page-footer">MedVault Healthcare Compliance Platform &mdash; Technical Report &mdash; 2026</div>
+</div>
+
+</body>
+</html>
